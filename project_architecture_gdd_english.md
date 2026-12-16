@@ -48,6 +48,12 @@ The game operates on a finite state machine:
 
 ## 4. 5-Sector Campaign & Unique Mechanics (`ZONES` in `game.js`)
 
+### Quick-test sector: `POLICE LOCKDOWN`
+* **Status:** Tymczasowo ustawiony jako pierwszy wpis (`ZONES[0]`); docelowo Slot 7 kampanii 10 sektorów.
+* **Aesthetics:** Ciemny granat/grafit z błękitnymi sygnaturami i ostrzegawczą czerwienią/pomarańczem; ostre policyjne pryzmaty i skanery bez `ctx.shadowBlur`.
+* **Mechanics:** Skanery Policyjne i Laserowe Bariery, plus lokalne strefy przegrzania po kolizjach/trafieniach.
+* **Audio:** Nowa twarda baza pościgowa 138 BPM, zsynchronizowana z `quarterBeat`, z zachowanymi warstwami `shaker/counterpoint/shimmer`.
+
 ### Quick-test reskin: `SOLAR FLARE`
 * **Status:** Przeniesiony na `ZONES[3]` (Slot 4) w układzie kampanii z szybkim testem QUANTUM GRID na `ZONES[0]`.
 * **Aesthetics & Audio:** Dark gold, deep brown and warm amber palette with high contrast. The sector uses the CRIMSON CORE Reactors/Geysers mechanic, a 138 BPM reactive soundtrack and sharper/slimmer procedural geometry.
@@ -57,7 +63,7 @@ The game operates on a finite state machine:
 * **Boss 3 — `FLARE-0`:** Dedicated gold/amber Solar Boss variant with a bright core and narrow flaring wing modules.
 
 ### Quick-test reskin: `QUANTUM GRID`
-* **Status:** Tymczasowo wstawiony jako `ZONES[0]`; docelowo zarezerwowany dla Slotu 6 w kampanii 10 sektorów.
+* **Status:** Przeniesiony na koniec tablicy (`ZONES[7]`); docelowo zarezerwowany dla Slotu 6 w kampanii 10 sektorów.
 * **Aesthetics & Audio:** Głęboki kobalt i ciemny fiolet z jasnymi akcentami cyjanu i magentowej purpury. W tle horyzontu widoczna jest cyfrowa brama z rombową siatką.
 * **Unique Mechanic — Quantum Phase Gates:** Bramy aktywują fazowy tryb przenikania i współpracują z szybkimi blokami Glitch ustawianymi na quarter-beat.
 * **Unique Mechanic — Quantum Glitch Blocks:** Przeszkody są rombami/sześcianami w siatce, przełączającymi stan otwarty i zaszyfrowany wraz z pulsem utworu.

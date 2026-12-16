@@ -5,26 +5,26 @@
        2. KONFIGURACJA 3 UNIKALNYCH POZIOMÓW + ROTACJA WARIACJI (CYKLI)
        ==================================================================== */
     const ZONES = [
-        // QUANTUM GRID — szybki test reskinu EMERALD MATRIX; docelowo Slot 6 w kampanii 10 sektorów.
+        // POLICE LOCKDOWN — szybki test sektora pościgowego; docelowo Slot 7 w kampanii 10 sektorów.
         {
-            kind: 'QUANTUM_GRID',
-            name: 'QUANTUM GRID',
-            length: 4200,
-            skyTopRgb: [3, 4, 18],
-            skyMidRgb: [12, 10, 58],
-            skyHorizonRgb: [142, 72, 255],
-            fogRgb: [8, 7, 38],
-            sunLightRgb: [170, 205, 255],
-            specRgb: [235, 225, 255],
-            ambientRgb: [18, 14, 72],
-            bounceRgb: [90, 230, 255],
-            terrainBaseRgb: [16, 12, 64],
-            roadDeckRgb: [7, 5, 28],
-            gridRgb: [126, 92, 255],
-            mountainEdgeRgb: [185, 105, 255],
-            sunTopRgb: [225, 210, 255],
-            sunBottomRgb: [88, 48, 210],
-            obstacleRgb: [160, 90, 255]
+            kind: 'POLICE_LOCKDOWN',
+            name: 'POLICE LOCKDOWN',
+            length: 4300,
+            skyTopRgb: [2, 8, 24],
+            skyMidRgb: [9, 18, 45],
+            skyHorizonRgb: [72, 105, 155],
+            fogRgb: [8, 16, 32],
+            sunLightRgb: [105, 190, 255],
+            specRgb: [220, 238, 255],
+            ambientRgb: [12, 24, 48],
+            bounceRgb: [70, 170, 255],
+            terrainBaseRgb: [18, 26, 38],
+            roadDeckRgb: [6, 10, 18],
+            gridRgb: [70, 180, 255],
+            mountainEdgeRgb: [95, 120, 150],
+            sunTopRgb: [235, 245, 255],
+            sunBottomRgb: [40, 110, 180],
+            obstacleRgb: [255, 70, 45]
         },
         {
             kind: 'OUTRUN_SUNSET',
@@ -146,17 +146,39 @@
             sunTopRgb: [255, 248, 190],
             sunBottomRgb: [148, 55, 255],
             obstacleRgb: [255, 95, 55]
+        },
+        // QUANTUM GRID — przeniesiony z indeksu 0 na koniec szybkiej listy; docelowo Slot 6.
+        {
+            kind: 'QUANTUM_GRID',
+            name: 'QUANTUM GRID',
+            length: 4200,
+            skyTopRgb: [3, 4, 18],
+            skyMidRgb: [12, 10, 58],
+            skyHorizonRgb: [142, 72, 255],
+            fogRgb: [8, 7, 38],
+            sunLightRgb: [170, 205, 255],
+            specRgb: [235, 225, 255],
+            ambientRgb: [18, 14, 72],
+            bounceRgb: [90, 230, 255],
+            terrainBaseRgb: [16, 12, 64],
+            roadDeckRgb: [7, 5, 28],
+            gridRgb: [126, 92, 255],
+            mountainEdgeRgb: [185, 105, 255],
+            sunTopRgb: [225, 210, 255],
+            sunBottomRgb: [88, 48, 210],
+            obstacleRgb: [160, 90, 255]
         }
     ];
 
     const SECTOR_MECHANIC_TAGS = [
-        'BRAMY FAZOWE & BLOKI KWANTOWE',
+        'SKANERY POLICYJNE & STREFY PRZEGRZANIA',
         'DRONY SKARBCOWE (KONWOJE ZŁOTA)',
         'BARIERY LASEROWE & SKANERY POLICYJNE',
         'REAKTORY ŁAŃCUCHOWE & GEJZERY SŁONECZNE',
         'REAKCJE ŁAŃCUCHOWE & RYTMICZNE GEJZERY',
         'BRAMY PRZENIKANIA FAZOWEGO & BLOKI GLITCH',
-        'STUDNIE GRAWITACYJNE & METEORYTY ASTRALNE'
+        'STUDNIE GRAWITACYJNE & METEORYTY ASTRALNE',
+        'BRAMY FAZOWE & BLOKI KWANTOWE'
     ];
 
     function getSectorMechanicTag(idx) {
@@ -1271,6 +1293,7 @@
         tridentTimer: 0,
         magnetTimer: 0,
         overShield: false,
+        policeOverheat: 0,
         powerupWaveCooldown: 9,
         mechanicWaveCooldown: 3,
         phaseShiftTimer: 0,
@@ -1622,6 +1645,7 @@
         state.credits = 0;
         state.totalCreditsEarned = 0;
         state.empCharges = 0;
+        state.policeOverheat = 0;
         state.phaseShiftTimer = 0;
         state.shopOpenTimer = 0;
         state.pendingWarp = null;
@@ -1773,6 +1797,7 @@
         state.mechanicWaveCooldown = 3;
         state.phaseShiftTimer = 0;
         state.empCharges = 0;
+        state.policeOverheat = 0;
         state.inGravityField = false;
         state.skyLightningFlash = 0;
         state.lightningTimer = 7.5;
@@ -1857,6 +1882,7 @@
         state.warpTransitionTimer = 0;
         state.phaseShiftTimer = 0;
         state.empCharges = 0;
+        state.policeOverheat = 0;
         state.inGravityField = false;
         player.airborne = false;
         player.jumpY = 0;
@@ -2428,7 +2454,7 @@
     }
 
     function spawnSectorBoss() {
-        const tier = state.zoneIndex % ZONES.length; // 0 Quantum, 1 Outrun, 2 Cyber, 3 Solar, 4 Crimson, 5 Emerald, 6 Astral
+        const tier = state.zoneIndex % ZONES.length; // 0 Police, 1 Outrun, 2 Cyber, 3 Solar, 4 Crimson, 5 Emerald, 6 Astral, 7 Quantum
         const cycleMult = 1 + (state.cycle - 1) * 0.45;
         const isOverlord = bossHasWingGenerators(tier);
         boss.active = true;
@@ -2450,7 +2476,7 @@
         boss.laserLanes.length = 0;
 
         if (tier === 0) {
-            boss.name = `◈ RDZEŃ KWANTOWY • GRID-0${state.cycle > 1 ? ' [MK-' + state.cycle + ']' : ''}`;
+            boss.name = `🚨 INTERCEPTOR LOCKDOWN • ENFORCER-0${state.cycle > 1 ? ' [MK-' + state.cycle + ']' : ''}`;
             boss.maxHp = Math.round(24 * cycleMult);
             boss.hp = boss.maxHp;
             boss.leftWingMax = 0; boss.leftWingHp = 0;
@@ -2487,7 +2513,7 @@
             boss.hp = boss.maxHp;
             boss.leftWingMax = 0; boss.leftWingHp = 0;
             boss.rightWingMax = 0; boss.rightWingHp = 0;
-        } else {
+        } else if (tier === 6) {
             boss.name = `☠ WŁADCA OSOBLIWOŚCI • CHRONOS PRIME${state.cycle > 1 ? ' [CYKL ' + state.cycle + ']' : ''}`;
             boss.maxHp = Math.round(32 * cycleMult);
             boss.hp = boss.maxHp;
@@ -2495,6 +2521,12 @@
             boss.leftWingHp = boss.leftWingMax;
             boss.rightWingMax = Math.round(12 * cycleMult);
             boss.rightWingHp = boss.rightWingMax;
+        } else {
+            boss.name = `◈ RDZEŃ KWANTOWY • GRID-0${state.cycle > 1 ? ' [MK-' + state.cycle + ']' : ''}`;
+            boss.maxHp = Math.round(24 * cycleMult);
+            boss.hp = boss.maxHp;
+            boss.leftWingMax = 0; boss.leftWingHp = 0;
+            boss.rightWingMax = 0; boss.rightWingHp = 0;
         }
 
         for (let i = entities.length - 1; i >= 0; i--) {
@@ -3010,8 +3042,8 @@
         ui.bossHud.classList.add('hidden');
 
         state.bossesDefeated++;
-        const bonusTable = [6200, 5000, 7500, 5500, 10500, 13500, 18000];
-        const bountyTable = [260, 220, 320, 240, 440, 580, 780];
+        const bonusTable = [6200, 5000, 7500, 5500, 10500, 13500, 18000, 6200];
+        const bountyTable = [260, 220, 320, 240, 440, 580, 780, 260];
         const bonus = (bonusTable[defeatedTier] || 6000) * state.cycle;
         const bossBounty = addCredits((bountyTable[defeatedTier] || 350) * state.cycle);
         state.score += bonus;
@@ -3026,7 +3058,7 @@
             }
         }
 
-        const isFinalCycleBoss = (defeatedTier === ZONES.length - 1);
+        const isFinalCycleBoss = getZoneKind(defeatedTier) === 'ASTRAL_VOID';
         camera.shake = isFinalCycleBoss ? 24 : 16;
         state.flashAlpha = isFinalCycleBoss ? 0.48 : 0.32;
         state.flashColor = isFinalCycleBoss ? '#ffcc00' : '#00ff88';
@@ -3401,6 +3433,23 @@
         const baseAbsZ = state.worldZ + spawnRelZ;
 
         if (lvl === 0) {
+            // POLICE LOCKDOWN: skanery policyjne i strefy przegrzania.
+            state.metroMechToggle = ((state.metroMechToggle || 0) + 1) % 2;
+            if (state.metroMechToggle === 1) {
+                const lane = [-360, -180, 0, 180, 360][Math.floor(Math.random()*5)];
+                entities.push({ kind:'POLICE_SCANNER', x:lane, y:0, absZ:baseAbsZ, z:spawnRelZ,
+                    radius:70, height:210, phase:Math.random()*Math.PI*2, drained:false, policeZone:true });
+                entities.push({ kind:'POLICE_SCANNER', x:-lane, y:0, absZ:baseAbsZ+180, z:spawnRelZ+180,
+                    radius:58, height:180, phase:Math.random()*Math.PI*2, drained:false, policeZone:true });
+                return 560;
+            }
+            const pairLane = [-180, 0, 180][Math.floor(Math.random()*3)];
+            entities.push({ kind:'LASER_BARRIER', leftX:pairLane-224, rightX:pairLane+224,
+                x:pairLane, y:0, absZ:baseAbsZ, z:spawnRelZ, radius:48, height:92, hitFlash:0, policeZone:true });
+            return 540;
+        }
+
+        if (lvl === 7) {
             // QUANTUM GRID: brama fazowa i rytmiczne bloki glitch.
             const entryX = [-180, 0, 180][Math.floor(Math.random() * 3)];
             const gateZ = baseAbsZ - 170;
@@ -3833,7 +3882,7 @@
             const isChainReactor = lvl === 3
                 ? (baseDestructible && i < 2 && obstacleCount >= 2 && Math.random() < 0.72)
                 : ((lvl === 4) && baseDestructible && i === 0 && obstacleCount >= 2 && Math.random() < 0.55);
-            const isGlitch = ((lvl === 0 || lvl === 5) && i === 0 && Math.random() < 0.52);
+            const isGlitch = ((lvl === 5 || lvl === 7) && i === 0 && Math.random() < 0.52);
             const destructible = isGlitch ? true : baseDestructible;
             entities.push({
                 kind: 'OBSTACLE',
@@ -3956,6 +4005,11 @@
     }
 
     function handleObstacleHit(obs) {
+        if (getZoneKind(state.zoneIndex) === 'POLICE_LOCKDOWN') {
+            state.policeOverheat = Math.min(100, state.policeOverheat + 34);
+            state.plasmaCharge = Math.max(0, state.plasmaCharge - 18);
+            state.turboCharge = Math.max(0, state.turboCharge - 10);
+        }
         if (state.overShield) {
             state.overShield = false;
             updateShieldsUI();
@@ -4187,6 +4241,9 @@
             state.muzzleFlash = Math.max(0, state.muzzleFlash - dt);
         }
         if (state.mode === 'PLAYING') {
+            if (state.policeOverheat > 0) {
+                state.policeOverheat = Math.max(0, state.policeOverheat - dt * 7);
+            }
             if (state.tridentTimer > 0) {
                 state.tridentTimer = Math.max(0, state.tridentTimer - dt);
             }
@@ -5537,7 +5594,19 @@
             const bAbsZ = state.worldZ + boss.relZ;
             getRoadFrame(bAbsZ, tmpRoadHelperFrame);
             const bp = frameToWorld(tmpRoadHelperFrame, boss.x, boss.y, 0);
-            const bCol = boss.tier === 6 ? [255, 208, 65] : (boss.tier === 5 ? [0, 255, 145] : (boss.tier === 4 ? [255, 95, 25] : (boss.tier === 3 ? [255, 188, 56] : (boss.tier === 2 ? [0, 225, 255] : (boss.tier === 0 ? [180, 150, 255] : [255, 45, 145])))));
+            const bCol = boss.tier === 6
+                ? [255, 208, 65]
+                : (boss.tier === 7
+                    ? [180, 150, 255]
+                    : (boss.tier === 5
+                        ? [0, 255, 145]
+                        : (boss.tier === 4
+                            ? [255, 95, 25]
+                            : (boss.tier === 3
+                                ? [255, 188, 56]
+                                : (boss.tier === 2
+                                    ? [0, 225, 255]
+                                    : (boss.tier === 1 ? [255, 45, 145] : [70, 180, 255]))))));
             pushFramePointLight(bp[0], bp[1], bp[2], bCol[0], bCol[1], bCol[2], 460, 1.05);
         }
 
@@ -7053,17 +7122,17 @@
         const flashWhite = [255, 245, 220];
 
         if (boss.tier === 0) {
-            // QUANTUM GRID BOSS: GRID-0 — kobaltowo-fioletowy rdzeń w sześciennej siatce.
-            const hullCol = hitMix > 0.1 ? flashWhite : [28, 18, 82];
-            const coreCol = hitMix > 0.1 ? flashWhite : [130, 95, 255];
-            enqueueBossOctaModule(FW, 0, 0, 0, 74, 30, 40, hullCol, [205, 180, 255], bossArmorOpts, zone, doReflect);
-            enqueueBossOctaModule(FW, 0, 0, -38, 28, 20, 22, coreCol, [220, 245, 255], bossCoreOpts, zone, false);
+            // POLICE LOCKDOWN BOSS: ENFORCER-0 — grafitowy przechwytujący inter­ceptor z czerwono-niebieską sygnaturą.
+            const hullCol = hitMix > 0.1 ? flashWhite : [18, 28, 46];
+            const coreCol = hitMix > 0.1 ? flashWhite : [70, 180, 255];
+            enqueueBossOctaModule(FW, 0, 0, 0, 74, 30, 40, hullCol, [255, 95, 45], bossArmorOpts, zone, doReflect);
+            enqueueBossOctaModule(FW, 0, 0, -38, 28, 20, 22, coreCol, [225, 245, 255], bossCoreOpts, zone, false);
             for (const s of [-1, 1]) {
                 const sx = s * (70 + Math.sin(boss.rot*1.5)*8);
-                enqueueBossOctaModule(FW, sx, 4, 4, 20, 20, 44, [75, 48, 170], [150, 225, 255], bossArmorOpts, zone, doReflect);
-                pushFlatFace([FW(s*32,18,8),FW(s*108,28,-12),FW(s*108,-8,-12),FW(s*32,-12,8)],'rgba(118,95,255,0.72)','rgba(210,245,255,0.92)',1.2,-2,true);
+                enqueueBossOctaModule(FW, sx, 4, 4, 20, 20, 44, [28, 58, 88], [255, 70, 45], bossArmorOpts, zone, doReflect);
+                pushFlatFace([FW(s*32,18,8),FW(s*108,28,-12),FW(s*108,-8,-12),FW(s*32,-12,8)], s<0?'rgba(70,180,255,0.78)':'rgba(255,70,45,0.78)', '#ffffff', 1.2,-2,true);
             }
-        } else if (boss.tier === 2) {
+        } else if (boss.tier === 1) {
             // BOSS 1: HELIOS-I (Strażnik Horyzontu - złoto-magentowy dron solarny z 4 wirującymi ostrzami pryzmatycznymi)
             const hullCol = hitMix > 0.1 ? flashWhite : [68, 18, 86];
             const coreCol = hitMix > 0.1 ? flashWhite : [0, 235, 125];
@@ -7083,7 +7152,7 @@
                 pushShadedFace([pIn1, pTip, pIn2], wingCol, [255, 245, 160], bossCoreOpts, zone);
                 pushShadedFace([pIn2, pTip, pIn1], wingCol, [255, 245, 160], bossCoreOpts, zone);
             }
-        } else if (boss.tier === 1) {
+        } else if (boss.tier === 2) {
             // BOSS 2: AEGIS-II (Egzekutor Metropolis - dwuskrzydłowa kanonierka korporacyjna z tarczami bocznymi)
             const hullCol = hitMix > 0.1 ? flashWhite : [22, 36, 78];
             const coreCol = hitMix > 0.1 ? flashWhite : [0, 240, 140];
@@ -7188,6 +7257,16 @@
                         FW(Math.cos(a1) * shR, -4 + Math.sin(a1) * shR, -64)
                     ], 'rgba(180, 95, 255, 0.34)', 'rgba(255, 215, 85, 0.9)', 1.15, -8, true);
                 }
+            }
+        } else if (boss.tier === 7) {
+            // QUANTUM GRID BOSS: GRID-0 — kobaltowo-fioletowy rdzeń w sześciennej siatce.
+            const hullCol = hitMix > 0.1 ? flashWhite : [28,18,82];
+            const coreCol = hitMix > 0.1 ? flashWhite : [130,95,255];
+            enqueueBossOctaModule(FW,0,0,0,74,30,40,hullCol,[205,180,255],bossArmorOpts,zone,doReflect);
+            enqueueBossOctaModule(FW,0,0,-38,28,20,22,coreCol,[220,245,255],bossCoreOpts,zone,false);
+            for(const s of [-1,1]){
+                enqueueBossOctaModule(FW,s*78,4,4,20,20,44,[75,48,170],[150,225,255],bossArmorOpts,zone,doReflect);
+                pushFlatFace([FW(s*32,18,8),FW(s*108,28,-12),FW(s*108,-8,-12),FW(s*32,-12,8)],'rgba(118,95,255,0.72)','rgba(210,245,255,0.92)',1.2,-2,true);
             }
         } else if (boss.tier === 4) {
             // BOSS 4: OMEGA-III (Kolosalny, 3-modułowy Pancernik Rdzenia!)
@@ -7331,6 +7410,7 @@
         const distCam = e.absZ - camera.z;
         if (e.absZ <= camera.z + NEAR_Z || distCam > FAR_Z) return;
         getRoadFrame(e.absZ, entFrame);
+        const police = !!e.policeZone;
 
         const r = e.radius;
         const droneY = 185;
@@ -7345,7 +7425,9 @@
         const centerGround = frameToWorld(entFrame, e.x, 0.85, 0);
         for (let k = 0; k < segs; k++) {
             const nk = (k + 1) % segs;
-            pushFlatFace([centerGround, padPts[k], padPts[nk]], (k & 1) === 0 ? 'rgba(0, 229, 255, 0.30)' : 'rgba(155, 75, 255, 0.24)', '#00f3ff', 1.0, 32, true, true);
+            pushFlatFace([centerGround, padPts[k], padPts[nk]], police
+                ? ((k & 1) === 0 ? 'rgba(70, 190, 255, 0.34)' : 'rgba(255, 70, 45, 0.24)')
+                : ((k & 1) === 0 ? 'rgba(0, 229, 255, 0.30)' : 'rgba(155, 75, 255, 0.24)'), police ? '#70d6ff' : '#00f3ff', 1.0, 32, true, true);
         }
 
         // Półprzezroczysty stożek światła skanera z drona w dół na asfalt
@@ -7733,6 +7815,10 @@
 
         if (e.type === 'MONOLITH') {
             if (lvl === 0) {
+                // POLICE LOCKDOWN: grafitowy, spiczasty blok policyjnej bariery.
+                emitPrismSection(e.x, 0, 38,38,0,10,10,178,6,0.12,[18,28,46],[70,180,255],[255,110,70],obsOpts,zone,184);
+                emitPrismSection(e.x,0,10,10,178,24,24,218,6,-0.12,[42,52,68],[255,70,45],[255,230,180],crystalBarrierOpts,zone,224);
+            } else if (getZoneKind(lvl) === 'QUANTUM_GRID') {
                 // QUANTUM GRID: rombowy monolit w siatce i podwójnym cyjanowo-fioletowym obrysie.
                 const qSpin = state.worldZ * 0.012 + e.phase;
                 emitPrismSection(e.x, 0, 42, 42, 0, 18, 18, 168, 4, qSpin, [28,18,82], [118,76,255], [205,160,255], obsOpts, zone, 174);
@@ -7768,6 +7854,8 @@
             }
         } else if (e.type === 'SLIDER') {
             if (lvl === 0) {
+                emitPrismSection(e.x,0,68,18,8,48,8,76,6,0.12,[18,28,46],[70,180,255],[255,110,70],obsOpts,zone,82);
+            } else if (getZoneKind(lvl) === 'QUANTUM_GRID') {
                 // QUANTUM GRID: latająca płytka rombów i cybernetyczna siatka.
                 emitPrismSection(e.x, 0, 58, 58, 12, 12, 12, 68, 4, state.worldZ*0.015+e.phase, [28,20,78], [130,95,255], [210,180,255], obsOpts, zone, null);
                 emitPrismSection(e.x, 0, 12, 12, 68, 52, 52, 92, 4, -state.worldZ*0.012, [80,55,180], [90,225,255], [225,240,255], crystalBarrierOpts, zone, 98);
@@ -7814,6 +7902,9 @@
             }
         } else if (e.type === 'CRYSTAL_BARRIER') {
             if (lvl === 0) {
+                emitPrismSection(e.x-24,0,14,14,0,8,8,150,4,0.2,[18,28,46],[70,180,255],[255,110,70],crystalBarrierOpts,zone,158);
+                emitPrismSection(e.x+24,0,14,14,0,8,8,150,4,-0.2,[18,28,46],[255,70,45],[255,230,180],crystalBarrierOpts,zone,158);
+            } else if (getZoneKind(lvl) === 'QUANTUM_GRID') {
                 // QUANTUM GRID: sześcienna brama glitch z ruchomymi satelitami rombowymi.
                 const qSp = state.worldZ*0.012+e.phase;
                 emitPrismSection(e.x, 0, 32,32,24,32,32,96,4,qSp,[24,18,74],[130,95,255],[215,185,255],crystalBarrierOpts,zone,108);

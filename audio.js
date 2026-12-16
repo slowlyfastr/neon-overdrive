@@ -241,10 +241,12 @@ class SynthwaveAudio {
         let targetFreq = this.turboMode
             ? 5400
             : (1250 + comboBoost + speedBoost + bossBoost + buildUpFactor * 1600);
-        if (this.zoneIndex % 7 === 0) {
+        if (this.zoneIndex % 8 === 7) {
             targetFreq += 1100;
-        } else if (this.zoneIndex % 7 === 3) {
+        } else if (this.zoneIndex % 8 === 3) {
             targetFreq += 900;
+        } else if (this.zoneIndex % 8 === 0) {
+            targetFreq = Math.min(targetFreq + 520, 6200);
         }
         let targetQ = (!this.turboMode && ((this.shields === 1 && !this.overShield) || this.bossMode || buildUpFactor > 0.2))
             ? 3.8
@@ -335,8 +337,8 @@ class SynthwaveAudio {
             }
         } else if (!this.paused) {
             this.beatEvents.length = 0;
-            const lvl = this.zoneIndex % 7;
-            const bpmTable = [140, 118, 128, 138, 134, 132, 136];
+            const lvl = this.zoneIndex % 8;
+            const bpmTable = [138, 118, 128, 138, 134, 132, 136, 140];
             const bpm = bpmTable[lvl] + (this.turboMode ? 14 : 0);
             const prevBeat = Math.floor(this.fallbackClock);
             this.fallbackClock += dt * (bpm / 60);
@@ -351,8 +353,8 @@ class SynthwaveAudio {
 
     update() {
         if (!this.ctx || this.ctx.state !== 'running' || this.muted || this.paused) return;
-        const lvl = this.zoneIndex % 7;
-        const bpmTable = [140, 118, 128, 138, 134, 132, 136];
+        const lvl = this.zoneIndex % 8;
+        const bpmTable = [138, 118, 128, 138, 134, 132, 136, 140];
         let baseBpm = bpmTable[lvl];
         if (this.bossMode) {
             baseBpm += (this.bossTier === 6 ? 10 : (this.bossTier === 4 ? 8 : 6)) + this.bossPhase * 3;
@@ -371,7 +373,7 @@ class SynthwaveAudio {
             if (this.bossMode) {
                 this.scheduleBossStep(this.stepIndex, this.nextNoteTime, stepDur);
             } else if (lvl === 0) {
-                this.scheduleQuantumGridStep(this.stepIndex, this.nextNoteTime, stepDur);
+                this.schedulePoliceLockdownStep(this.stepIndex, this.nextNoteTime, stepDur);
             } else if (lvl === 1) {
                 this.scheduleStep(this.stepIndex, this.nextNoteTime, stepDur);
             } else if (lvl === 2) {
@@ -384,6 +386,8 @@ class SynthwaveAudio {
                 this.scheduleZone4Step(this.stepIndex, this.nextNoteTime, stepDur);
             } else if (lvl === 6) {
                 this.scheduleZone5Step(this.stepIndex, this.nextNoteTime, stepDur);
+            } else if (lvl === 7) {
+                this.scheduleQuantumGridStep(this.stepIndex, this.nextNoteTime, stepDur);
             } else {
                 this.scheduleStep(this.stepIndex, this.nextNoteTime, stepDur);
             }
@@ -771,6 +775,67 @@ class SynthwaveAudio {
     }
 
     // Poziom 4 (EMERALD MATRIX): Acid / Goa Cyber-Synthwave 132 BPM (puls linii 303 w skali doryckiej + kaskady kodu)
+    // POLICE LOCKDOWN (138 BPM): twardy puls pościgowy, ostrzejszy filtr i krótkie obwiednie.
+    schedulePoliceLockdownStep(step, time, dur) {
+        const bar = Math.floor(step / 16);
+        const barStep = step % 16;
+        const root = [43, 41, 48, 40][bar] + ((this.cycle - 1) % 3);
+        const scale = (this.shields === 1 && !this.overShield)
+            ? [0,1,3,6,7,10,12,15]
+            : [0,3,7,10,12,15,19,22];
+        if (barStep === 0) this.pushBeatEvent(time, 0, 0, root, scale);
+
+        if (barStep % 2 === 0 || barStep === 10 || barStep === 14) {
+            this.pushBeatEvent(time, 1, barStep === 10 ? 0.82 : 1.0, root, scale);
+            const kick = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            kick.type = 'square';
+            kick.frequency.setValueAtTime(158, time);
+            kick.frequency.exponentialRampToValueAtTime(34, time + 0.07);
+            gain.gain.setValueAtTime(0.46, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.095);
+            kick.connect(gain); gain.connect(this.limiter);
+            kick.start(time); kick.stop(time + 0.105);
+        }
+
+        if (barStep % 2 === 0) {
+            const bass = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            bass.type = 'sawtooth';
+            this.attachPitchBend(bass);
+            bass.frequency.setValueAtTime(this.midiToFreq(root - 12 + (barStep % 8 === 6 ? 12 : 0)), time);
+            gain.gain.setValueAtTime(0.19, time);
+            gain.gain.exponentialRampToValueAtTime(0.003, time + dur * 0.68);
+            bass.connect(gain); gain.connect(this.musicFilter);
+            bass.start(time); bass.stop(time + dur * 0.72);
+        }
+
+        const siren = [12,15,19,15,12,10,15,17][barStep % 8];
+        const lead = this.ctx.createOscillator();
+        const leadGain = this.ctx.createGain();
+        lead.type = 'square';
+        this.attachPitchBend(lead);
+        lead.frequency.setValueAtTime(this.midiToFreq(root + siren + (this.turboMode ? 12 : 0)), time);
+        leadGain.gain.setValueAtTime(0.085, time);
+        leadGain.gain.exponentialRampToValueAtTime(0.002, time + dur * 0.62);
+        lead.connect(leadGain); leadGain.connect(this.musicFilter);
+        lead.start(time); lead.stop(time + dur * 0.66);
+
+        if (this.noiseBuffer && (barStep === 4 || barStep === 12 || (this.combo >= 8 && barStep % 4 === 2))) {
+            this.pushBeatEvent(time, 2, 0.88, root, scale);
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = this.noiseBuffer;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(3200, time);
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.16, time);
+            gain.gain.exponentialRampToValueAtTime(0.002, time + 0.08);
+            noise.connect(filter); filter.connect(gain); gain.connect(this.limiter);
+            noise.start(time); noise.stop(time + 0.09);
+        }
+    }
+
     // QUANTUM GRID (140 BPM): baza nutowa EMERALD MATRIX, cyfrowy filtr
     // i krótsze, bardziej geometryczne obwiednie bez zmiany quarterBeat.
     scheduleQuantumGridStep(step, time, dur) {
