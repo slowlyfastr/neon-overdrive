@@ -1,0 +1,59 @@
+# NEON OVERDRIVE — Audio Engine (`audio.js`) & Extension Guide
+
+## 1. `SynthwaveAudio` Engine Architecture (`audio.js`)
+
+The audio engine runs on the browser's dedicated real-time Web Audio thread using a lookahead scheduler (`lookahead = 25ms`, `scheduleAheadTime = 0.12s`).
+
+### Signal Routing & Performance Constraints
+
+To maintain a locked **60 FPS** without audio crackling or garbage-collection spikes, audio nodes are shared:
+
+* **Shared Buses:** Oscillators and noise buffers route into a shared master lowpass filter (`this.musicFilter`, `BiquadFilterNode`) or directly into the summing bus.
+* **Master Limiter (`DynamicsCompressorNode`):** Inserted immediately before `this.masterGain` (`threshold: -14dB, ratio: 12:1`) to prevent clipping when all musical layers, Boss explosions, and plasma volleys fire simultaneously.
+* **Shared Pitch-Bend (`ConstantSourceNode`):** Rather than automating dozens of individual oscillators every frame, a single `detuneSource` connects to the `.detune` input of active melodic voices—driving smooth pitch-bends during sharp turns and the **DJ Tape-Stop** effect on collisions.
+
+### Interactive Music Mechanics
+
+1. **Vertical Layering (Upgrade & Combo Driven):**
+   * `shaker` (16th-note hi-hat/shaker) — permanently unlocked by *Dopalacz Jonowy Lvl 1* or temporarily active at `Combo >= 4` / `Turbo`.
+   * `counterpoint` (secondary synth voice in thirds/fifths) — permanently unlocked by *Kondensatory Plazmy Lvl 1* or temporarily active at `Combo >= 7` / `Trident`.
+   * `shimmer` (ambient shimmer pad) — plays whenever an *Over-Shield* or *Generator Pancerza Lvl 1+* is active.
+2. **Player Rhythm Interaction:**
+   * **Plasma Fire Solo:** Each volley triggers a 16th-note quantized percussive *synth-pluck* tuned to the active chord scale (`this.liveScale`).
+   * **Near-Miss Drum Fill:** Grazing an obstacle triggers a 4-step tom-and-snare fill (`this.drumFillSteps = 4`).
+   * **Track Beat Clock (`this.quarterBeat`):** Every 4 sixteenth-notes, the sequencer emits a beat event consumed by `game.js` to synchronize **Magma Geysers** (Sector 3) and **Glitch Blocks** (Sector 4).
+3. **Combat Dramaturgy:**
+   * **Pre-Boss Build-Up:** During the final 15% of sector distance, the kick drops out, snare rolls accelerate to 16th notes, and the bass root rises in semitones.
+   * **Boss Combat Phases:** Destroying Boss wing generators adds an urgent alarm arpeggiator; exposing the core switches drums to *Double-Time*.
+   * **Critical Shields (`shields === 1`):** Scale shifts to the dark **Locrian mode** and the kick switches to a heartbeat pulse.
+   * **Collision (`triggerTapeStop()`):** `0.38s` downward pitch and tempo tape-stop sweep.
+
+---
+
+## 2. Key Extension Points for AI Agents
+
+When expanding the game, hook new features into these exact locations:
+
+### A. Adding a New Sector (Sector 6+)
+1. **`game.js` -> `ZONES` array:** Append a new zone definition object (sky/grid/horizon RGB colors, `bpm`, `bossTier`, Polish mechanic description).
+2. **`audio.js` -> `scheduleStep()`:** Add bassline, chord progression, and lead patterns for the new `zoneIndex`.
+3. **`game.js` -> `updateBoss()` & `drawBoss()`:** Implement AI behavior and 3D rendering for `tier === 5`.
+4. **`game.js` -> `spawnWave()`:** Add dedicated obstacle/mechanic wave patterns for the new `state.zoneIndex`.
+
+### B. Adding a New Ship to the Hangar
+1. **`models.js` -> `SHIPS`:** Add a new ship entry (`speed`, `handling`, `maxShields`, `fireRate`, `color`, `meshBuilder`).
+2. **`models.js`:** Write a 3D mesh builder returning local-space `vertices` and `faces` polygon arrays.
+3. **`index.html`:** Add a selection card button inside `#shipSelector`.
+
+### C. Adding a New Armory Upgrade
+1. **`game.js` -> `SHOP_ITEMS`:** Add a module definition (`key`, Polish `name`, `maxLevel`, `costs` array, Polish `desc`).
+2. **`game.js` -> `buyShopItem()` & `applyUpgradesToPlayer()`:** Implement purchase logic and stat recalculation.
+3. **`index.html` & `style.css`:** Update the `#shopGrid` layout (currently `grid-template-columns: repeat(5, 1fr)` for 10 modules).
+
+---
+
+## 3. Performance Guardrails & Gotchas
+
+* **Canvas 2D Performance:** Never use `ctx.shadowBlur` inside loops rendering dozens of entities per frame (causes severe frame drops on integrated GPUs). Simulate neon glow using wider semi-transparent strokes (`lineWidth`) or radial gradients.
+* **Mouse Steering vs. Forced Lateral Movement:** In `game.js`, mouse steering maps cursor X directly to `player.targetX`. Whenever a mechanic moves the ship automatically, set `state.mouseLockTimer > 0` temporarily so mouse polling does not overwrite the ship's position on the next frame.
+* **LocalStorage Persistence:** The TOP 5 leaderboard uses `localStorage`. Maintain backward compatibility when parsing stored JSON records if adding new fields.
