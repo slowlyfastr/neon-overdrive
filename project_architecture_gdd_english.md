@@ -48,6 +48,21 @@ The game operates on a finite state machine:
 
 ## 4. 5-Sector Campaign & Unique Mechanics (`ZONES` in `game.js`)
 
+### Quick-test reskin: `SOLAR FLARE`
+* **Status:** Przeniesiony na `ZONES[3]` (Slot 4) w układzie kampanii z szybkim testem QUANTUM GRID na `ZONES[0]`.
+* **Aesthetics & Audio:** Dark gold, deep brown and warm amber palette with high contrast. The sector uses the CRIMSON CORE Reactors/Geysers mechanic, a 138 BPM reactive soundtrack and sharper/slimmer procedural geometry.
+* **Visual finish:** The horizon includes a gold synthwave sun with horizontal cutouts and a serrated amber corona. Obstacles use slim solar prisms, spiked pylons and double warm outlines; geysers render as narrow golden light columns with coronal bursts.
+* **Unique Mechanic — Solar Chain Reactors:** Compact unstable crystal reactors trigger chain explosions across neighboring obstacles. Slim gold monoliths and sharp wedge barriers replace the heavier Crimson Core silhouettes.
+* **Unique Mechanic — Solar Geysers:** Vertical amber flare pillars and warning bubbles remain synchronized to `audio.quarterBeat`.
+* **Boss 3 — `FLARE-0`:** Dedicated gold/amber Solar Boss variant with a bright core and narrow flaring wing modules.
+
+### Quick-test reskin: `QUANTUM GRID`
+* **Status:** Tymczasowo wstawiony jako `ZONES[0]`; docelowo zarezerwowany dla Slotu 6 w kampanii 10 sektorów.
+* **Aesthetics & Audio:** Głęboki kobalt i ciemny fiolet z jasnymi akcentami cyjanu i magentowej purpury. W tle horyzontu widoczna jest cyfrowa brama z rombową siatką.
+* **Unique Mechanic — Quantum Phase Gates:** Bramy aktywują fazowy tryb przenikania i współpracują z szybkimi blokami Glitch ustawianymi na quarter-beat.
+* **Unique Mechanic — Quantum Glitch Blocks:** Przeszkody są rombami/sześcianami w siatce, przełączającymi stan otwarty i zaszyfrowany wraz z pulsem utworu.
+* **Audio:** 140 BPM, baza EMERALD MATRIX z ostrzejszym filtrem, przebiegami kwadratowymi i krótszymi obwiedniami.
+
 After clearing Sector 5, `state.cycle` increments (`CYKL 2`, `CYKL 3`...) and the campaign loops back to Sector 1 with increased obstacle/Boss durability (while keeping base cruising speed constant).
 
 ### Sector 1: `OUTRUN SUNSET`

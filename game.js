@@ -5,9 +5,31 @@
        2. KONFIGURACJA 3 UNIKALNYCH POZIOMÓW + ROTACJA WARIACJI (CYKLI)
        ==================================================================== */
     const ZONES = [
+        // QUANTUM GRID — szybki test reskinu EMERALD MATRIX; docelowo Slot 6 w kampanii 10 sektorów.
         {
+            kind: 'QUANTUM_GRID',
+            name: 'QUANTUM GRID',
+            length: 4200,
+            skyTopRgb: [3, 4, 18],
+            skyMidRgb: [12, 10, 58],
+            skyHorizonRgb: [142, 72, 255],
+            fogRgb: [8, 7, 38],
+            sunLightRgb: [170, 205, 255],
+            specRgb: [235, 225, 255],
+            ambientRgb: [18, 14, 72],
+            bounceRgb: [90, 230, 255],
+            terrainBaseRgb: [16, 12, 64],
+            roadDeckRgb: [7, 5, 28],
+            gridRgb: [126, 92, 255],
+            mountainEdgeRgb: [185, 105, 255],
+            sunTopRgb: [225, 210, 255],
+            sunBottomRgb: [88, 48, 210],
+            obstacleRgb: [160, 90, 255]
+        },
+        {
+            kind: 'OUTRUN_SUNSET',
             name: 'STREFA 1: OUTRUN SUNSET',
-            length: 2500, // Poziom 1: Klasyczny OutRun, kaniony warstwowe i Boss HELIOS-I
+            length: 2500,
             skyTopRgb: [6, 1, 18],
             skyMidRgb: [31, 6, 56],
             skyHorizonRgb: [255, 0, 127],
@@ -25,8 +47,9 @@
             obstacleRgb: [235, 24, 85]
         },
         {
+            kind: 'CYBER_METROPOLIS',
             name: 'STREFA 2: CYBER METROPOLIS',
-            length: 3100, // Poziom 2: Megalopolis z oknami elewacji, Darksynth i Boss AEGIS-II
+            length: 3100,
             skyTopRgb: [2, 3, 14],
             skyMidRgb: [10, 10, 42],
             skyHorizonRgb: [132, 42, 255],
@@ -43,7 +66,29 @@
             sunBottomRgb: [124, 24, 255],
             obstacleRgb: [255, 50, 135]
         },
+        // SOLAR FLARE — szybki reskin CRIMSON CORE; docelowo slot 4 w kampanii 10 sektorów.
         {
+            kind: 'SOLAR_FLARE',
+            name: 'SOLAR FLARE',
+            length: 2800,
+            skyTopRgb: [18, 8, 2],
+            skyMidRgb: [72, 36, 8],
+            skyHorizonRgb: [255, 170, 45],
+            fogRgb: [62, 34, 12],
+            sunLightRgb: [255, 196, 72],
+            specRgb: [255, 238, 170],
+            ambientRgb: [48, 24, 8],
+            bounceRgb: [255, 145, 25],
+            terrainBaseRgb: [74, 42, 14],
+            roadDeckRgb: [24, 12, 5],
+            gridRgb: [255, 188, 56],
+            mountainEdgeRgb: [255, 126, 20],
+            sunTopRgb: [255, 236, 130],
+            sunBottomRgb: [255, 120, 15],
+            obstacleRgb: [255, 168, 28]
+        },
+        {
+            kind: 'CRIMSON_CORE',
             name: 'STREFA 3: CRIMSON CORE',
             length: 3600, // Poziom 3: Wulkaniczne iglice bazaltowe, Cyber-Metal i Pancernik OMEGA-III
             skyTopRgb: [14, 2, 4],
@@ -63,6 +108,7 @@
             obstacleRgb: [255, 140, 20]
         },
         {
+            kind: 'EMERALD_MATRIX',
             name: 'STREFA 4: EMERALD MATRIX',
             length: 4000, // Poziom 4: Cyfrowa Matryca Kodu, tarasy danych, Acid Synthwave i Boss VIPER-IV
             skyTopRgb: [1, 10, 8],
@@ -82,6 +128,7 @@
             obstacleRgb: [255, 75, 45]
         },
         {
+            kind: 'ASTRAL_VOID',
             name: 'STREFA 5: ASTRAL VOID',
             length: 4500, // Poziom 5: Horyzont Osobliwości, złoto-fioletowa otchłań i Finałowy Boss CHRONOS PRIME
             skyTopRgb: [3, 2, 14],
@@ -103,8 +150,10 @@
     ];
 
     const SECTOR_MECHANIC_TAGS = [
+        'BRAMY FAZOWE & BLOKI KWANTOWE',
         'DRONY SKARBCOWE (KONWOJE ZŁOTA)',
         'BARIERY LASEROWE & SKANERY POLICYJNE',
+        'REAKTORY ŁAŃCUCHOWE & GEJZERY SŁONECZNE',
         'REAKCJE ŁAŃCUCHOWE & RYTMICZNE GEJZERY',
         'BRAMY PRZENIKANIA FAZOWEGO & BLOKI GLITCH',
         'STUDNIE GRAWITACYJNE & METEORYTY ASTRALNE'
@@ -112,6 +161,16 @@
 
     function getSectorMechanicTag(idx) {
         return SECTOR_MECHANIC_TAGS[(idx || 0) % SECTOR_MECHANIC_TAGS.length];
+    }
+
+    function getZoneKind(idx) {
+        const zone = ZONES[clamp(idx || 0, 0, ZONES.length - 1)];
+        return zone.kind || '';
+    }
+
+    function isSolarOrCrimsonSector(idx) {
+        const kind = getZoneKind(idx);
+        return kind === 'SOLAR_FLARE' || kind === 'CRIMSON_CORE';
     }
 
     function isSectorHazardEntity(kind) {
@@ -1909,7 +1968,7 @@
                     boss.leftFlash = 1.0;
                     if (boss.leftWingHp === 0) {
                         spawnDebris3D(boss.x - wOff, boss.y, boss.relZ, 18, [255, 70, 30], [0, 255, 136], 1.35);
-                        empCreds += addCredits((boss.tier === 4 ? 110 : 80) * state.cycle);
+                        empCreds += addCredits((boss.tier === 6 ? 110 : 80) * state.cycle);
                     }
                 }
                 if (boss.rightWingHp > 0) {
@@ -1917,7 +1976,7 @@
                     boss.rightFlash = 1.0;
                     if (boss.rightWingHp === 0) {
                         spawnDebris3D(boss.x + wOff, boss.y, boss.relZ, 18, [255, 70, 30], [0, 255, 136], 1.35);
-                        empCreds += addCredits((boss.tier === 4 ? 110 : 80) * state.cycle);
+                        empCreds += addCredits((boss.tier === 6 ? 110 : 80) * state.cycle);
                     }
                 }
                 syncBossHUD();
@@ -2362,23 +2421,23 @@
     const BOSS_LANES = [-360, -180, 0, 180, 360];
 
     function bossHasWingGenerators(tier) {
-        return tier === 2 || tier === 4;
+        return tier === 4 || tier === 6;
     }
     function getBossWingOffset(tier) {
-        return tier === 4 ? 155 : 145;
+        return tier === 6 ? 155 : 145;
     }
 
     function spawnSectorBoss() {
-        const tier = state.zoneIndex % ZONES.length; // 0..4 (5 unikalnych Bossów!)
+        const tier = state.zoneIndex % ZONES.length; // 0 Quantum, 1 Outrun, 2 Cyber, 3 Solar, 4 Crimson, 5 Emerald, 6 Astral
         const cycleMult = 1 + (state.cycle - 1) * 0.45;
         const isOverlord = bossHasWingGenerators(tier);
         boss.active = true;
         boss.tier = tier;
         boss.x = 0;
         boss.targetX = 0;
-        boss.y = tier === 4 ? 98 : (tier === 2 ? 92 : 78);
+        boss.y = tier === 6 ? 98 : (tier === 4 ? 92 : 78);
         boss.relZ = 1450;
-        boss.targetRelZ = tier === 4 ? 535 : (tier === 2 ? 515 : 465);
+        boss.targetRelZ = tier === 6 ? 535 : (tier === 4 ? 515 : 465);
         boss.roll = 0;
         boss.rot = 0;
         boss.hitFlash = 0;
@@ -2391,18 +2450,30 @@
         boss.laserLanes.length = 0;
 
         if (tier === 0) {
+            boss.name = `◈ RDZEŃ KWANTOWY • GRID-0${state.cycle > 1 ? ' [MK-' + state.cycle + ']' : ''}`;
+            boss.maxHp = Math.round(24 * cycleMult);
+            boss.hp = boss.maxHp;
+            boss.leftWingMax = 0; boss.leftWingHp = 0;
+            boss.rightWingMax = 0; boss.rightWingHp = 0;
+        } else if (tier === 1) {
             boss.name = `⚠ STRAŻNIK SEKTORA 1 • HELIOS-I${state.cycle > 1 ? ' [MK-' + state.cycle + ']' : ''}`;
             boss.maxHp = Math.round(14 * cycleMult);
             boss.hp = boss.maxHp;
             boss.leftWingMax = 0; boss.leftWingHp = 0;
             boss.rightWingMax = 0; boss.rightWingHp = 0;
-        } else if (tier === 1) {
+        } else if (tier === 2) {
             boss.name = `⚠ EGZEKUTOR METROPOLIS • AEGIS-II${state.cycle > 1 ? ' [MK-' + state.cycle + ']' : ''}`;
             boss.maxHp = Math.round(20 * cycleMult);
             boss.hp = boss.maxHp;
             boss.leftWingMax = 0; boss.leftWingHp = 0;
             boss.rightWingMax = 0; boss.rightWingHp = 0;
-        } else if (tier === 2) {
+        } else if (tier === 3) {
+            boss.name = `☀ SOLAR PROCESOR • FLARE-0${state.cycle > 1 ? ' [MK-' + state.cycle + ']' : ''}`;
+            boss.maxHp = Math.round(16 * cycleMult);
+            boss.hp = boss.maxHp;
+            boss.leftWingMax = 0; boss.leftWingHp = 0;
+            boss.rightWingMax = 0; boss.rightWingHp = 0;
+        } else if (tier === 4) {
             boss.name = `⚠ PANCERNIK RDZENIA • OMEGA-III${state.cycle > 1 ? ' [MK-' + state.cycle + ']' : ''}`;
             boss.maxHp = Math.round(20 * cycleMult);
             boss.hp = boss.maxHp;
@@ -2410,7 +2481,7 @@
             boss.leftWingHp = boss.leftWingMax;
             boss.rightWingMax = Math.round(8 * cycleMult);
             boss.rightWingHp = boss.rightWingMax;
-        } else if (tier === 3) {
+        } else if (tier === 5) {
             boss.name = `⚠ FANTOM MATRYCY • VIPER-IV${state.cycle > 1 ? ' [MK-' + state.cycle + ']' : ''}`;
             boss.maxHp = Math.round(28 * cycleMult);
             boss.hp = boss.maxHp;
@@ -2439,11 +2510,11 @@
         syncBossHUD();
 
         state.flashAlpha = 0.28;
-        state.flashColor = tier === 4 ? '#ffd54f' : (tier === 3 ? '#00ff99' : (tier === 2 ? '#ff6d00' : '#ff1744'));
+        state.flashColor = tier === 6 ? '#ffd54f' : (tier === 5 ? '#00ff99' : (tier === 4 ? '#ff6d00' : (tier === 3 ? '#ffd54f' : (tier === 0 ? '#b69cff' : '#ff1744'))));
         camera.shake = 10;
         audio.playBossAlarm();
         showZoneBanner(
-            tier === 4 ? 'FINAŁ CYKLU • ZNISZCZ PYLONY I RDZEŃ OSOBLIWOŚCI!' : (isOverlord ? 'ALARM • ZNISZCZ GENERATORY SKRZYDEŁ!' : 'ALARM BOJOWY • ZBIJ PANCERZ PLAZMĄ!'),
+            tier === 6 ? 'FINAŁ CYKLU • ZNISZCZ PYLONY I RDZEŃ OSOBLIWOŚCI!' : (isOverlord ? 'ALARM • ZNISZCZ GENERATORY SKRZYDEŁ!' : 'ALARM BOJOWY • ZBIJ PANCERZ PLAZMĄ!'),
             boss.name
         );
     }
@@ -2460,7 +2531,7 @@
         if (bossHasWingGenerators(boss.tier)) {
             const lAlive = boss.leftWingHp > 0;
             const rAlive = boss.rightWingHp > 0;
-            const partLbl = boss.tier === 4 ? 'PYLON' : 'GENERATOR';
+            const partLbl = boss.tier === 6 ? 'PYLON' : 'GENERATOR';
             ui.bossWingL.textContent = lAlive ? `${partLbl} L: ${Math.ceil(boss.leftWingHp)}/${boss.leftWingMax}` : `${partLbl} L: ZNISZCZONY`;
             ui.bossWingR.textContent = rAlive ? `${partLbl} P: ${Math.ceil(boss.rightWingHp)}/${boss.rightWingMax}` : `${partLbl} P: ZNISZCZONY`;
             ui.bossWingL.classList.toggle('destroyed', !lAlive);
@@ -2939,8 +3010,8 @@
         ui.bossHud.classList.add('hidden');
 
         state.bossesDefeated++;
-        const bonusTable = [5000, 7500, 10500, 13500, 18000];
-        const bountyTable = [220, 320, 440, 580, 780];
+        const bonusTable = [6200, 5000, 7500, 5500, 10500, 13500, 18000];
+        const bountyTable = [260, 220, 320, 240, 440, 580, 780];
         const bonus = (bonusTable[defeatedTier] || 6000) * state.cycle;
         const bossBounty = addCredits((bountyTable[defeatedTier] || 350) * state.cycle);
         state.score += bonus;
@@ -3008,7 +3079,7 @@
         if (!boss.active) return;
 
         const isOverlord = bossHasWingGenerators(boss.tier);
-        boss.rot += dt * (isOverlord ? 1.85 : (boss.tier === 3 ? 3.2 : 2.5));
+        boss.rot += dt * (isOverlord ? 1.85 : (boss.tier === 5 ? 3.2 : 2.5));
         if (boss.hitFlash > 0) boss.hitFlash = Math.max(0, boss.hitFlash - dt * 5.5);
         if (boss.leftFlash > 0) boss.leftFlash = Math.max(0, boss.leftFlash - dt * 5.5);
         if (boss.rightFlash > 0) boss.rightFlash = Math.max(0, boss.rightFlash - dt * 5.5);
@@ -3023,12 +3094,12 @@
                 boss.moveTimer = 1.85 + Math.random() * 0.85;
             } else {
                 boss.targetX = BOSS_LANES[Math.floor(Math.random() * BOSS_LANES.length)];
-                boss.moveTimer = (boss.tier === 3 ? 0.95 : (boss.tier === 0 ? 1.7 : 1.35)) + Math.random() * 0.7;
+                boss.moveTimer = (boss.tier === 5 ? 0.95 : (boss.tier === 1 ? 1.7 : 1.35)) + Math.random() * 0.7;
             }
         }
 
         const prevX = boss.x;
-        const moveRate = boss.tier === 3 ? 5.4 : (boss.tier === 1 ? 4.2 : (isOverlord ? 2.85 : 3.4));
+        const moveRate = boss.tier === 5 ? 5.4 : (boss.tier === 2 ? 4.2 : (isOverlord ? 2.85 : 3.4));
         boss.x += (boss.targetX - boss.x) * Math.min(1, dt * moveRate);
         const latVel = (boss.x - prevX) / Math.max(0.001, dt);
         const targetRoll = clamp(-latVel * 0.0011, -0.42, 0.42);
@@ -3058,7 +3129,7 @@
                 nearMissed: false
             });
 
-            if (boss.tier >= 1 && Math.random() < (boss.tier >= 3 ? 0.58 : 0.44)) {
+            if (boss.tier >= 2 && Math.random() < (boss.tier >= 5 ? 0.58 : 0.44)) {
                 const sideShift = Math.random() < 0.5 ? -180 : 180;
                 const secondLane = clamp(dropLane + sideShift, -360, 360);
                 if (secondLane !== dropLane) {
@@ -3082,27 +3153,27 @@
                     });
                 }
             }
-            boss.mineTimer = (boss.tier >= 3 ? 1.55 : (isOverlord ? 1.7 : 2.1)) + Math.random() * 0.7;
+            boss.mineTimer = (boss.tier >= 5 ? 1.55 : (isOverlord ? 1.7 : 2.1)) + Math.random() * 0.7;
         }
 
         boss.laserTimer -= dt;
         if (boss.laserState === 'IDLE') {
             if (boss.laserTimer <= 0) {
                 boss.laserState = 'WARN';
-                boss.laserTimer = boss.tier >= 3 ? 1.2 : 1.32;
+                boss.laserTimer = boss.tier >= 5 ? 1.2 : 1.32;
                 boss.laserLanes.length = 0;
 
                 const playerNearestLane = clamp(Math.round(player.laneX / 180) * 180, -360, 360);
                 boss.laserLanes.push(playerNearestLane);
 
-                if (boss.tier >= 1) {
+                if (boss.tier >= 2) {
                     const candidates = BOSS_LANES.filter(l => l !== playerNearestLane);
                     const extra = candidates[Math.floor(Math.random() * candidates.length)];
                     boss.laserLanes.push(extra);
                 }
                 // Finałowy CHRONOS PRIME w Fazie 2 (po zbiciu obu pylonów) potrafi namierzyć 3 z 5 pasów (2 bezpieczne!)
-                if ((boss.tier === 4 && boss.leftWingHp <= 0 && boss.rightWingHp <= 0) ||
-                    (boss.tier === 2 && boss.leftWingHp <= 0 && boss.rightWingHp <= 0 && state.cycle >= 2)) {
+                if ((boss.tier === 6 && boss.leftWingHp <= 0 && boss.rightWingHp <= 0) ||
+                    (boss.tier === 4 && boss.leftWingHp <= 0 && boss.rightWingHp <= 0 && state.cycle >= 2)) {
                     const rem = BOSS_LANES.filter(l => !boss.laserLanes.includes(l));
                     boss.laserLanes.push(rem[Math.floor(Math.random() * rem.length)]);
                 }
@@ -3126,7 +3197,7 @@
             if (boss.laserTimer <= 0) {
                 boss.laserState = 'IDLE';
                 boss.laserLanes.length = 0;
-                boss.laserTimer = (boss.tier >= 3 ? 1.95 : (isOverlord ? 2.15 : 2.7)) + Math.random() * 0.75;
+                boss.laserTimer = (boss.tier >= 5 ? 1.95 : (isOverlord ? 2.15 : 2.7)) + Math.random() * 0.75;
             }
         }
     }
@@ -3330,6 +3401,28 @@
         const baseAbsZ = state.worldZ + spawnRelZ;
 
         if (lvl === 0) {
+            // QUANTUM GRID: brama fazowa i rytmiczne bloki glitch.
+            const entryX = [-180, 0, 180][Math.floor(Math.random() * 3)];
+            const gateZ = baseAbsZ - 170;
+            entities.push({ kind:'PHASE_GATE', x:entryX, y:0, absZ:gateZ, z:gateZ-state.worldZ, radius:62, rot:0, triggered:false, quantumGrid:true });
+            const wallLanes = [entryX - 180, entryX, entryX + 180];
+            for (let w=0; w<wallLanes.length; w++) {
+                const wx = wallLanes[w];
+                if (Math.abs(wx) > 360) continue;
+                entities.push({
+                    kind:'OBSTACLE', type:'CRYSTAL_BARRIER', lvl, destructible:true, isGlitch:true,
+                    armorHp:1, hitFlash:0, x:wx, baseX:wx, y:0, absZ:baseAbsZ+55,
+                    z:spawnRelZ+55, radius:50, height:148, rot:0, phase:Math.random()*Math.PI*2, nearMissed:false
+                });
+            }
+            for (let c=0; c<4; c++) {
+                const cZ = baseAbsZ+165+c*74;
+                entities.push({ kind:'COIN', x:entryX, y:36, absZ:cZ, z:cZ-state.worldZ, radius:36, rot:c*0.45 });
+            }
+            return 720;
+        }
+
+        if (lvl === 1) {
             // SEKTOR 1 (OUTRUN SUNSET): Opancerzony Dron Skarbcowy (Konwój Złota)
             const alreadyActive = entities.some(e => e.kind === 'VAULT_DRONE');
             if (alreadyActive) return 0;
@@ -3353,7 +3446,7 @@
             return 380;
         }
 
-        if (lvl === 1) {
+        if (lvl === 2) {
             // SEKTOR 2 (CYBER METROPOLIS): Bariera Laserowa (2 emitery) LUB Policyjny Reflektor Skanujący
             state.metroMechToggle = ((state.metroMechToggle || 0) + 1) % 2;
             if (state.metroMechToggle === 1) {
@@ -3423,8 +3516,8 @@
             }
         }
 
-        if (lvl === 2) {
-            // SEKTOR 3 (CRIMSON CORE): Rytmiczne Gejzery Magmowe LUB Wybuchowy Klaster Łańcuchowy
+        if (lvl === 3) {
+            // SOLAR FLARE (Slot 4): złote gejzery koronalne i ciasny klaster reaktorów.
             state.coreMechToggle = ((state.coreMechToggle || 0) + 1) % 2;
             if (state.coreMechToggle === 1) {
                 // 2 Gejzery Magmowe zsynchronizowane z taktem utworu + monety pomiędzy nimi
@@ -3439,7 +3532,8 @@
                         radius: 52,
                         height: 148,
                         beatOffset: g * 2,
-                        skimmed: false
+                        skimmed: false,
+                        solarFlare: true
                     });
                 }
                 const coinLane = gLanes[0] === -180 ? 0 : 180;
@@ -3503,8 +3597,18 @@
             }
         }
 
-        if (lvl === 3) {
-            // SEKTOR 4 (EMERALD MATRIX): Brama Przenikania Fazowego (Ghost Mode) przed ścianą zapór Firewall!
+        if (lvl === 4) {
+            // STREFA 3 (CRIMSON CORE): rytmiczne gejzery i klaster Reaktorów Łańcuchowych.
+            const gLanes = [-180, 180];
+            for (let g=0; g<gLanes.length; g++) {
+                entities.push({ kind:'MAGMA_GEYSER', x:gLanes[g], y:0, absZ:baseAbsZ, z:spawnRelZ,
+                    radius:52, height:148, beatOffset:g*2, skimmed:false });
+            }
+            return 520;
+        }
+
+        if (lvl === 5) {
+            // STREFA 4 (EMERALD MATRIX): Brama Przenikania Fazowego (Ghost Mode) przed ścianą zapór Firewall!
             const entryX = [-180, 0, 180][Math.floor(Math.random() * 3)];
             const gateZ = baseAbsZ - 170;
 
@@ -3562,7 +3666,8 @@
             return 720;
         }
 
-        // SEKTOR 5 (ASTRAL VOID): Studnia Grawitacyjna LUB Deszcz Skośnych Meteorytów Astralnych
+        if (lvl === 6) {
+        // STREFA 5 (ASTRAL VOID): Studnia Grawitacyjna LUB Deszcz Skośnych Meteorytów Astralnych
         state.voidMechToggle = ((state.voidMechToggle || 0) + 1) % 2;
         if (state.voidMechToggle === 1) {
             const wellSide = Math.random() < 0.5 ? -1 : 1;
@@ -3618,6 +3723,8 @@
             }
             return 640;
         }
+        }
+        return 0;
     }
 
     function spawnWaveAtZ(spawnRelZ, difficulty) {
@@ -3646,7 +3753,8 @@
         state.archCounter++;
         if (state.archCounter % 10 === 0) {
             const snappedArchZ = Math.round(baseAbsZ / SEGMENT_LEN) * SEGMENT_LEN;
-            const style = lvl === 1 ? 'GANTRY' : (lvl === 2 ? 'PYRAMID' : (lvl === 3 ? 'MATRIX_GATE' : (lvl === 4 ? 'ASTRAL_CROWN' : 'CURVED')));
+            const kind = getZoneKind(lvl);
+            const style = kind === 'QUANTUM_GRID' ? 'QUANTUM_GRID' : (kind === 'SOLAR_FLARE' ? 'SOLAR_CROWN' : (kind === 'OUTRUN_SUNSET' ? 'CURVED' : (kind === 'CYBER_METROPOLIS' ? 'GANTRY' : (kind === 'CRIMSON_CORE' ? 'PYRAMID' : (kind === 'EMERALD_MATRIX' ? 'MATRIX_GATE' : 'ASTRAL_CROWN')))));
             entities.push({
                 kind: 'ARCH',
                 archStyle: style,
@@ -3701,7 +3809,10 @@
 
         // Większa czytelność toru: mniej zatłoczone fale i obiekty idealnie w osiach pasów
         let obstacleCount = 1;
-        if (difficulty > 0.76) {
+        if (lvl === 3 && difficulty > 0.38) {
+            obstacleCount = Math.random() < 0.64 ? 2 : 1;
+            if (difficulty > 0.76 && Math.random() < 0.22) obstacleCount = 3;
+        } else if (difficulty > 0.76) {
             obstacleCount = Math.random() < 0.38 ? 3 : 2;
         } else if (difficulty > 0.38) {
             obstacleCount = Math.random() < 0.56 ? 2 : 1;
@@ -3719,8 +3830,10 @@
 
             const baseDestructible = (type === 'CRYSTAL_BARRIER' || type === 'SPIKED');
             // Sektor 3: część zielonych kryształów to wybuchowe Reaktory Łańcuchowe; Sektor 4: część brył to rytmiczne Bloki Glitch!
-            const isChainReactor = (lvl === 2 && baseDestructible && i === 0 && obstacleCount >= 2 && Math.random() < 0.55);
-            const isGlitch = (lvl === 3 && i === 0 && Math.random() < 0.52);
+            const isChainReactor = lvl === 3
+                ? (baseDestructible && i < 2 && obstacleCount >= 2 && Math.random() < 0.72)
+                : ((lvl === 4) && baseDestructible && i === 0 && obstacleCount >= 2 && Math.random() < 0.55);
+            const isGlitch = ((lvl === 0 || lvl === 5) && i === 0 && Math.random() < 0.52);
             const destructible = isGlitch ? true : baseDestructible;
             entities.push({
                 kind: 'OBSTACLE',
@@ -3735,8 +3848,8 @@
                 x: lx,
                 baseX: lx,
                 y: 0,
-                absZ: baseAbsZ,
-                z: spawnRelZ,
+                absZ: baseAbsZ + (lvl === 3 ? i * 36 : 0),
+                z: spawnRelZ + (lvl === 3 ? i * 36 : 0),
                 radius: type === 'SLIDER' ? 58 : (type === 'CRYSTAL_BARRIER' ? 54 : 48),
                 height: type === 'MONOLITH' ? 185 : (type === 'CRYSTAL_BARRIER' ? 138 : (type === 'SLIDER' ? 92 : 122)),
                 rot: Math.random() * Math.PI * 2,
@@ -4825,7 +4938,7 @@
                         const wOff = getBossWingOffset(boss.tier);
                         const leftX = boss.x - wOff;
                         const rightX = boss.x + wOff;
-                        const partName = boss.tier === 4 ? 'PYLON' : 'GENERATOR';
+                        const partName = boss.tier === 6 ? 'PYLON' : 'GENERATOR';
 
                         if (boss.leftWingHp > 0 && Math.abs(bolt.laneX - leftX) <= 70) {
                             boss.leftWingHp = Math.max(0, boss.leftWingHp - hitDmg);
@@ -4835,7 +4948,7 @@
                             if (boss.leftWingHp === 0) {
                                 spawnDebris3D(leftX, boss.y, boss.relZ, 18, [255, 70, 30], [0, 255, 136], 1.35);
                                 spawnShockwave3D(leftX, boss.relZ, [0, 255, 136], 210, 0.4, 16);
-                                const gCred = addCredits((boss.tier === 4 ? 110 : 80) * state.cycle);
+                                const gCred = addCredits((boss.tier === 6 ? 110 : 80) * state.cycle);
                                 addFloatingText(leftX, boss.y + 45, boss.relZ, `LEWY ${partName} ZNISZCZONY! +${gCred} ₵`, '#00ff88');
                                 audio.playShatter(state.combo);
                             } else {
@@ -4851,7 +4964,7 @@
                             if (boss.rightWingHp === 0) {
                                 spawnDebris3D(rightX, boss.y, boss.relZ, 18, [255, 70, 30], [0, 255, 136], 1.35);
                                 spawnShockwave3D(rightX, boss.relZ, [0, 255, 136], 210, 0.4, 16);
-                                const gCred = addCredits((boss.tier === 4 ? 110 : 80) * state.cycle);
+                                const gCred = addCredits((boss.tier === 6 ? 110 : 80) * state.cycle);
                                 addFloatingText(rightX, boss.y + 45, boss.relZ, `PRAWY ${partName} ZNISZCZONY! +${gCred} ₵`, '#00ff88');
                                 audio.playShatter(state.combo);
                             } else {
@@ -4862,7 +4975,7 @@
                         } else if (Math.abs(bolt.laneX - boss.x) <= 80) {
                             boss.hitFlash = 0.5;
                             audio.playRicochet();
-                            addFloatingText(boss.x, boss.y + 52, boss.relZ, `TARCZA! CELUJ W ${boss.tier === 4 ? 'PYLONY' : 'SKRZYDŁA'}!`, '#ff9100');
+                            addFloatingText(boss.x, boss.y + 52, boss.relZ, `TARCZA! CELUJ W ${boss.tier === 6 ? 'PYLONY' : 'SKRZYDŁA'}!`, '#ff9100');
                             boltConsumed = true;
                         }
 
@@ -4870,7 +4983,7 @@
                             showZoneBanner('TARCZA PRZEŁAMANA!', 'RDZEŃ ODSŁONIĘTY • PEŁNY OGIEŃ!');
                         }
                     } else {
-                        const coreRadius = boss.tier === 4 ? 92 : (boss.tier === 2 ? 86 : (boss.tier === 1 ? 78 : 70));
+                        const coreRadius = boss.tier === 6 ? 92 : (boss.tier === 4 ? 86 : (boss.tier === 2 ? 78 : 70));
                         if (Math.abs(bolt.laneX - boss.x) <= coreRadius) {
                             boss.hp = Math.max(0, boss.hp - hitDmg);
                             boss.hitFlash = 1.0;
@@ -5424,7 +5537,7 @@
             const bAbsZ = state.worldZ + boss.relZ;
             getRoadFrame(bAbsZ, tmpRoadHelperFrame);
             const bp = frameToWorld(tmpRoadHelperFrame, boss.x, boss.y, 0);
-            const bCol = boss.tier === 4 ? [255, 208, 65] : (boss.tier === 3 ? [0, 255, 145] : (boss.tier === 2 ? [255, 95, 25] : (boss.tier === 1 ? [0, 225, 255] : [255, 45, 145])));
+            const bCol = boss.tier === 6 ? [255, 208, 65] : (boss.tier === 5 ? [0, 255, 145] : (boss.tier === 4 ? [255, 95, 25] : (boss.tier === 3 ? [255, 188, 56] : (boss.tier === 2 ? [0, 225, 255] : (boss.tier === 0 ? [180, 150, 255] : [255, 45, 145])))));
             pushFramePointLight(bp[0], bp[1], bp[2], bCol[0], bCol[1], bCol[2], 460, 1.05);
         }
 
@@ -5617,19 +5730,29 @@
 
         // Pre-renderowana łuna za słońcem pulsująca ze stopą perkusji
         const haloSpr = getGlowSprite(
-            state.voidBlend > 0.5 ? 'rgba(255,205,70,0.44)'
-                : (state.matrixBlend > 0.5 ? 'rgba(0,255,148,0.40)'
-                    : (state.coreBlend > 0.5 ? 'rgba(255,120,30,0.42)'
-                        : (state.metroBlend > 0.5 ? 'rgba(130,60,255,0.42)' : 'rgba(255,30,140,0.42)'))),
-            state.matrixBlend > 0.5 ? 'rgba(0,180,100,0.12)' : 'rgba(255,0,127,0.12)'
+            getZoneKind(state.zoneIndex) === 'SOLAR_FLARE'
+                ? 'rgba(255,214,92,0.46)'
+                : (state.voidBlend > 0.5 ? 'rgba(255,205,70,0.44)'
+                    : (state.matrixBlend > 0.5 ? 'rgba(0,255,148,0.40)'
+                        : (state.coreBlend > 0.5 ? 'rgba(255,120,30,0.42)'
+                            : (state.metroBlend > 0.5 ? 'rgba(130,60,255,0.42)' : 'rgba(255,30,140,0.42)')))),
+            getZoneKind(state.zoneIndex) === 'SOLAR_FLARE'
+                ? 'rgba(173,92,17,0.14)'
+                : (state.matrixBlend > 0.5 ? 'rgba(0,180,100,0.12)' : 'rgba(255,0,127,0.12)')
         );
         const haloR = sunRadius * (1.85 + kick * 0.22);
         ctx.drawImage(haloSpr, sunX - haloR, sunY - haloR, haloR * 2, haloR * 2);
 
         const sunGrad = ctx.createLinearGradient(sunX, sunY - sunRadius, sunX, sunY + sunRadius * 0.45);
-        sunGrad.addColorStop(0, rgbCss(zone.sunTopRgb));
-        sunGrad.addColorStop(0.55, '#ff5e62');
-        sunGrad.addColorStop(1, rgbCss(zone.sunBottomRgb));
+        if (getZoneKind(state.zoneIndex) === 'SOLAR_FLARE') {
+            sunGrad.addColorStop(0, '#fff0a1');
+            sunGrad.addColorStop(0.48, '#ffc34b');
+            sunGrad.addColorStop(1, '#c56b12');
+        } else {
+            sunGrad.addColorStop(0, rgbCss(zone.sunTopRgb));
+            sunGrad.addColorStop(0.55, '#ff5e62');
+            sunGrad.addColorStop(1, rgbCss(zone.sunBottomRgb));
+        }
 
         const sunPulseR = sunRadius * (1 + kick * 0.028);
         ctx.fillStyle = sunGrad;
@@ -5638,7 +5761,7 @@
         ctx.fill();
 
         const stripeOffset = (state.worldZ * 0.015) % 1;
-        ctx.fillStyle = rgbCss(zone.skyMidRgb);
+        ctx.fillStyle = getZoneKind(state.zoneIndex) === 'SOLAR_FLARE' ? '#241104' : rgbCss(zone.skyMidRgb);
         for (let i = 0; i < 7; i++) {
             const progress = (i + stripeOffset) / 7;
             const cutY = sunY - sunPulseR * 0.08 + progress * (sunPulseR * 0.92);
@@ -5646,8 +5769,45 @@
             ctx.fillRect(sunX - sunPulseR - 4, cutY, sunPulseR * 2 + 8, thickness);
         }
 
+        // SOLAR FLARE: tarcza słoneczna z metaliczną koroną i poziomymi, szerokimi wycięciami Synthwave.
+        if (getZoneKind(state.zoneIndex) === 'SOLAR_FLARE') {
+            ctx.save();
+            ctx.translate(sunX, sunY);
+            ctx.rotate(Math.sin(state.worldZ * 0.00018) * 0.018);
+
+            ctx.strokeStyle = 'rgba(255, 224, 124, 0.92)';
+            ctx.lineWidth = 4.2 + kick * 3.0;
+            ctx.beginPath();
+            ctx.arc(0, 0, sunPulseR + 7, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(173, 92, 17, 0.88)';
+            ctx.lineWidth = 7.0 + snare * 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, sunPulseR + 12 + snare * 4, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(255, 196, 72, 0.72)';
+            ctx.lineWidth = 1.8 + snare * 2.0;
+            const coronaCount = 18;
+            ctx.beginPath();
+            for (let c = 0; c < coronaCount; c++) {
+                const a = (c / coronaCount) * Math.PI * 2;
+                const serration = (c % 3 === 0 ? 18 : 9) + kick * 7;
+                const rInner = sunPulseR + 12;
+                const rOuter = rInner + serration;
+                ctx.moveTo(Math.cos(a) * rInner, Math.sin(a) * rInner);
+                ctx.lineTo(Math.cos(a) * rOuter, Math.sin(a) * rOuter);
+            }
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
         // POZIOM 1: Obramowanie Słońca pulsujące dokładnie w rytm stopy i werbla!
-        const sunVis1 = clamp(1 - state.metroBlend - state.coreBlend - state.matrixBlend - state.voidBlend, 0, 1);
+        const sunVis1 = getZoneKind(state.zoneIndex) === 'SOLAR_FLARE'
+            ? 0
+            : clamp(1 - state.metroBlend - state.coreBlend - state.matrixBlend - state.voidBlend, 0, 1);
         if (sunVis1 > 0.02) {
             ctx.save();
             ctx.strokeStyle = `rgba(255, 240, 140, ${((0.38 + kick * 0.58) * sunVis1).toFixed(3)})`;
@@ -5737,6 +5897,42 @@
                 }
             }
 
+            ctx.restore();
+        }
+
+        // QUANTUM GRID: cyfrowa brama na horyzoncie z rombami i siatką.
+        if (getZoneKind(state.zoneIndex) === 'QUANTUM_GRID') {
+            ctx.save();
+            const qY = sunY - sunRadius * 0.02;
+            ctx.fillStyle = '#090718';
+            ctx.beginPath();
+            ctx.arc(sunX, qY, sunRadius * 0.58, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = snare > 0.28 ? '#d7c7ff' : 'rgba(142, 112, 255, 0.88)';
+            ctx.lineWidth = 2.0 + snare * 2.4;
+            ctx.beginPath();
+            ctx.arc(sunX, qY, sunRadius * (0.68 + kick * 0.035), 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(92, 225, 255, 0.78)';
+            ctx.lineWidth = 1.4 + kick * 1.8;
+            const gridSpin = state.worldZ * 0.0007;
+            for (let g=-4; g<=4; g++) {
+                const gx = sunX + g * sunRadius * 0.13;
+                ctx.beginPath();
+                ctx.moveTo(gx-sunRadius*.18, qY-sunRadius*.52);
+                ctx.lineTo(gx+sunRadius*.18, qY+sunRadius*.52);
+                ctx.stroke();
+            }
+            ctx.strokeStyle = 'rgba(180, 135, 255, 0.72)';
+            for (let r=-3; r<=3; r++) {
+                const ry = qY+r*sunRadius*.16+Math.sin(gridSpin+r)*sunRadius*.025;
+                ctx.beginPath();
+                ctx.moveTo(sunX-sunRadius*.62, ry);
+                ctx.lineTo(sunX+sunRadius*.62, ry);
+                ctx.stroke();
+            }
             ctx.restore();
         }
 
@@ -6845,7 +7041,7 @@
         };
 
         // Cień kontaktowy pod Bossem na asfalcie
-        const shSpan = boss.tier === 4 ? 210 : (boss.tier === 2 ? 195 : (boss.tier === 3 ? 125 : (boss.tier === 1 ? 115 : 88)));
+        const shSpan = boss.tier === 6 ? 210 : (boss.tier === 4 ? 195 : (boss.tier === 5 ? 125 : (boss.tier === 2 ? 115 : (boss.tier === 0 ? 105 : 88))));
         pushFlatFace([
             frameToWorld(entFrame, boss.x - shSpan, 0.85, -45),
             frameToWorld(entFrame, boss.x + shSpan, 0.85, -45),
@@ -6857,6 +7053,17 @@
         const flashWhite = [255, 245, 220];
 
         if (boss.tier === 0) {
+            // QUANTUM GRID BOSS: GRID-0 — kobaltowo-fioletowy rdzeń w sześciennej siatce.
+            const hullCol = hitMix > 0.1 ? flashWhite : [28, 18, 82];
+            const coreCol = hitMix > 0.1 ? flashWhite : [130, 95, 255];
+            enqueueBossOctaModule(FW, 0, 0, 0, 74, 30, 40, hullCol, [205, 180, 255], bossArmorOpts, zone, doReflect);
+            enqueueBossOctaModule(FW, 0, 0, -38, 28, 20, 22, coreCol, [220, 245, 255], bossCoreOpts, zone, false);
+            for (const s of [-1, 1]) {
+                const sx = s * (70 + Math.sin(boss.rot*1.5)*8);
+                enqueueBossOctaModule(FW, sx, 4, 4, 20, 20, 44, [75, 48, 170], [150, 225, 255], bossArmorOpts, zone, doReflect);
+                pushFlatFace([FW(s*32,18,8),FW(s*108,28,-12),FW(s*108,-8,-12),FW(s*32,-12,8)],'rgba(118,95,255,0.72)','rgba(210,245,255,0.92)',1.2,-2,true);
+            }
+        } else if (boss.tier === 2) {
             // BOSS 1: HELIOS-I (Strażnik Horyzontu - złoto-magentowy dron solarny z 4 wirującymi ostrzami pryzmatycznymi)
             const hullCol = hitMix > 0.1 ? flashWhite : [68, 18, 86];
             const coreCol = hitMix > 0.1 ? flashWhite : [0, 235, 125];
@@ -6898,6 +7105,16 @@
                 ], 'rgba(0, 235, 255, 0.82)', '#ffffff', 1.0, 0, true);
             }
         } else if (boss.tier === 3) {
+            // SOLAR FLARE BOSS: FLARE-0 — smukły złoto-bursztynowy procesor.
+            const hullCol = hitMix > 0.1 ? flashWhite : [82,42,10];
+            const coreCol = hitMix > 0.1 ? flashWhite : [255,188,56];
+            enqueueBossOctaModule(FW,0,0,0,72,26,38,hullCol,[255,238,164],bossArmorOpts,zone,doReflect);
+            enqueueBossOctaModule(FW,0,0,-38,24,18,20,coreCol,[255,255,220],bossCoreOpts,zone,false);
+            for(const s of [-1,1]){
+                enqueueBossOctaModule(FW,s*78,4,4,18,26,48,[140,68,12],[255,178,42],bossArmorOpts,zone,doReflect);
+                pushShadedFace([FW(s*46,18,8),FW(s*118,22,-18),FW(s*54,-10,-12)],[255,132,20],[255,238,150],bossCoreOpts,zone);
+            }
+        } else if (boss.tier === 5) {
             // BOSS 4: VIPER-IV (Fantom Matrycy - zwinny cyber-wąż przechwytujący z podwójnym ogonem i kłami reaktorowymi)
             const hullCol = hitMix > 0.1 ? flashWhite : [10, 48, 36];
             const finCol  = [18, 84, 62];
@@ -6912,8 +7129,8 @@
                 enqueueBossOctaModule(FW, s * 86, 6 + sway * 0.4, -14, 22, 18, 48, finCol, [80, 255, 190], bossArmorOpts, zone, doReflect);
                 enqueueBossOctaModule(FW, s * 46, 26, 28, 14, 28, 30, hullCol, [0, 243, 255], bossArmorOpts, zone, false);
             }
-        } else if (boss.tier === 4) {
-            // FINAŁOWY BOSS 5: CHRONOS PRIME (Władca Osobliwości - 3-modułowy Astralny Pancernik z Pylonami Czasoprzestrzeni i Aureolą Akrecyjną!)
+        } else if (boss.tier === 6) {
+            // FINAŁOWY BOSS 6: CHRONOS PRIME (Władca Osobliwości - 3-modułowy Astralny Pancernik z Pylonami Czasoprzestrzeni i Aureolą Akrecyjną!)
             const shieldsUp = (boss.leftWingHp > 0 || boss.rightWingHp > 0);
             const hullCol = hitMix > 0.1 ? flashWhite : [26, 14, 62];
             const crownCol = [54, 28, 110];
@@ -6972,8 +7189,8 @@
                     ], 'rgba(180, 95, 255, 0.34)', 'rgba(255, 215, 85, 0.9)', 1.15, -8, true);
                 }
             }
-        } else {
-            // BOSS 3: OMEGA-III (Kolosalny, 3-modułowy Pancernik Rdzenia!)
+        } else if (boss.tier === 4) {
+            // BOSS 4: OMEGA-III (Kolosalny, 3-modułowy Pancernik Rdzenia!)
             const shieldsUp = (boss.leftWingHp > 0 || boss.rightWingHp > 0);
             const hullCol = hitMix > 0.1 ? flashWhite : [56, 12, 18];
             const crownCol = [92, 22, 14];
@@ -7151,15 +7368,20 @@
         const beatPhase = ((audio.quarterBeat || 0) + (e.beatOffset || 0)) % 4;
         const isWarn = (beatPhase === 2);
         const isErupt = (beatPhase === 3);
+        const solar = !!e.solarFlare;
 
         // Krater wulkaniczny na jezdni
-        const rimCol = isErupt ? [255, 110, 20] : (isWarn ? [255, 175, 30] : [64, 20, 16]);
-        const rimEdge = isErupt ? [255, 240, 130] : (isWarn ? [255, 215, 70] : [185, 65, 25]);
-        emitPrismSection(e.x, 0, 50, 50, 0, 34, 34, isWarn ? 16 : 9, 6, 0, [38, 12, 12], rimCol, rimEdge, crystalBarrierOpts, zone, null);
+        const rimCol = solar
+            ? (isErupt ? [255, 150, 18] : (isWarn ? [255, 204, 74] : [82, 42, 10]))
+            : (isErupt ? [255, 110, 20] : (isWarn ? [255, 175, 30] : [64, 20, 16]));
+        const rimEdge = solar
+            ? (isErupt ? [255, 248, 178] : (isWarn ? [255, 224, 110] : [205, 118, 32]))
+            : (isErupt ? [255, 240, 130] : (isWarn ? [255, 215, 70] : [185, 65, 25]));
+        emitPrismSection(e.x, 0, solar ? 42 : 50, solar ? 42 : 50, 0, solar ? 24 : 34, solar ? 24 : 34, isWarn ? (solar ? 22 : 16) : 9, 6, solar ? 0.18 : 0, [38, 12, 12], rimCol, rimEdge, crystalBarrierOpts, zone, null);
 
         if (isWarn) {
             // Pulsujący bąbel magmy ostrzegający na 1 ćwierćnutę przed wybuchem!
-            const wR = 30 + state.kickPulse * 12;
+            const wR = (solar ? 24 : 30) + state.kickPulse * 12;
             pushFlatFace([
                 frameToWorld(entFrame, e.x - wR, 14, 0),
                 frameToWorld(entFrame, e.x,      14, -wR),
@@ -7168,8 +7390,17 @@
             ], 'rgba(255, 205, 45, 0.85)', '#ffffff', 1.1, 10, true, true);
         } else if (isErupt) {
             // Pionowy słup ognia i magmy w takcie erupcji!
-            const hErupt = 142 + state.kickPulse * 24;
-            emitPrismSection(e.x, 0, 32, 32, 8, 14, 14, hErupt * 0.75, 6, state.worldZ * 0.02, [255, 75, 15], [255, 205, 45], [255, 255, 200], crystalBarrierOpts, zone, hErupt);
+            const hErupt = (solar ? 178 : 142) + state.kickPulse * 24;
+            emitPrismSection(e.x, 0, solar ? 24 : 32, solar ? 24 : 32, 8, solar ? 8 : 14, solar ? 8 : 14, hErupt * 0.75, 6, state.worldZ * (solar ? 0.032 : 0.02), [255, 75, 15], [255, 205, 45], [255, 255, 200], crystalBarrierOpts, zone, hErupt);
+            if (solar) {
+                const coreR = 5 + state.kickPulse * 3;
+                pushFlatFace([
+                    frameToWorld(entFrame, e.x - coreR, hErupt * 0.82, 0),
+                    frameToWorld(entFrame, e.x - coreR * 0.25, hErupt, 0),
+                    frameToWorld(entFrame, e.x + coreR * 0.25, hErupt, 0),
+                    frameToWorld(entFrame, e.x + coreR, hErupt * 0.82, 0)
+                ], 'rgba(255, 248, 190, 0.78)', 'rgba(255, 184, 42, 0.98)', 3.0, -2, true, true);
+            }
         }
     }
 
@@ -7484,22 +7715,47 @@
             frameToWorld(entFrame, e.x,        0.65,  padR)
         ], e.destructible ? 'rgba(0, 44, 24, 0.72)' : 'rgba(5, 4, 14, 0.78)',
            e.destructible ? 'rgba(0, 255, 136, 0.65)' : (armorCracked ? 'rgba(255, 195, 50, 0.8)' : 'rgba(255, 68, 25, 0.55)'), 1.1, 38, false, true);
+        if (lvl === 0) {
+            const outerR = padR * 1.16;
+            pushFlatFace([
+                frameToWorld(entFrame, e.x - outerR, 0.72, 0),
+                frameToWorld(entFrame, e.x,         0.72, -outerR),
+                frameToWorld(entFrame, e.x + outerR, 0.72, 0),
+                frameToWorld(entFrame, e.x,         0.72,  outerR)
+            ], 'rgba(255, 174, 38, 0.12)', 'rgba(255, 234, 150, 0.95)', 2.2, 39, true, true);
+            pushFlatFace([
+                frameToWorld(entFrame, e.x - padR * 0.82, 0.74, 0),
+                frameToWorld(entFrame, e.x,               0.74, -padR * 0.82),
+                frameToWorld(entFrame, e.x + padR * 0.82, 0.74, 0),
+                frameToWorld(entFrame, e.x,               0.74,  padR * 0.82)
+            ], 'rgba(255, 126, 18, 0.10)', 'rgba(164, 78, 12, 0.82)', 5.0, 40, true, true);
+        }
 
         if (e.type === 'MONOLITH') {
             if (lvl === 0) {
+                // QUANTUM GRID: rombowy monolit w siatce i podwójnym cyjanowo-fioletowym obrysie.
+                const qSpin = state.worldZ * 0.012 + e.phase;
+                emitPrismSection(e.x, 0, 42, 42, 0, 18, 18, 168, 4, qSpin, [28,18,82], [118,76,255], [205,160,255], obsOpts, zone, 174);
+                emitPrismSection(e.x, 0, 18, 18, 168, 36, 36, 198, 4, -qSpin, [55,42,120], [95,220,255], [220,245,255], crystalBarrierOpts, zone, 202);
+            } else if (getZoneKind(lvl) === 'SOLAR_FLARE') {
+                // SOLAR FLARE: smukły, ostrokrawędziowy pylon złoto-bursztynowy.
+                emitPrismSection(e.x, 0, 34, 34, 0, 10, 10, 118, 6, 0.15, [82, 42, 10], [255, 188, 56], [255, 238, 164], crystalBarrierOpts, zone, null);
+                emitPrismSection(e.x, 0, 10, 10, 118, 28, 28, 205, 6, -0.12, [122, 62, 14], [255, 142, 20], [255, 220, 110], obsOpts, zone, 214);
+                emitPrismSection(e.x, 0, 28, 28, 205, 4, 4, 248, 6, 0.24, [255, 156, 24], [255, 226, 120], [255, 246, 190], crystalBarrierOpts, zone, 252);
+            } else if (getZoneKind(lvl) === 'OUTRUN_SUNSET') {
                 // SEKTOR 1: Smukły 4-ścienny Obelisk Piramidalny OutRun
                 emitPrismSection(e.x, 0, 46, 46, 0, 30, 30, 140, 4, 0, armorDark, armorLight, armorSteelEdge, obsOpts, zone, null);
                 emitPrismSection(e.x, 0, 32, 32, 140, 34, 34, 154, 4, 0, [220, 48, 18], [255, 95, 30], [255, 210, 120], crystalBarrierOpts, zone, 186);
-            } else if (lvl === 1) {
+            } else if (getZoneKind(lvl) === 'CYBER_METROPOLIS') {
                 // SEKTOR 2: Kaskadowy Wieżowiec Korporacyjny Metropolis
                 const boxRot = Math.PI * 0.25;
                 emitPrismSection(e.x, 0, 48, 38, 0, 46, 36, 108, 4, boxRot, armorDark, armorLight, armorSteelEdge, obsOpts, zone, 110);
                 emitPrismSection(e.x, 0, 32, 28, 110, 28, 24, 170, 4, boxRot, armorLight, armorDark, armorWarnEdge, obsOpts, zone, 186);
-            } else if (lvl === 2) {
+            } else if (getZoneKind(lvl) === 'CRIMSON_CORE') {
                 // SEKTOR 3: Magnetyczny Pylon Klepsydrowy Crimson Core
                 emitPrismSection(e.x, 0, 48, 48, 0, 17, 17, 92, 6, 0, armorDark, armorLight, armorWarnEdge, obsOpts, zone, null);
                 emitPrismSection(e.x, 0, 17, 17, 92, 44, 44, 158, 6, 0, [195, 42, 18], armorDark, [255, 140, 40], obsOpts, zone, 188);
-            } else if (lvl === 3) {
+            } else if (getZoneKind(lvl) === 'EMERALD_MATRIX') {
                 // SEKTOR 4 (EMERALD MATRIX): Trójblokowa Kolumna Zapory Sieciowej (Firewall Stack - skręcone bloki pancerne)
                 emitPrismSection(e.x, 0, 46, 46, 0,   46, 46, 58,  4, 0.2, armorDark, armorLight, armorSteelEdge, obsOpts, zone, 60);
                 emitPrismSection(e.x, 0, 40, 40, 62,  40, 40, 120, 4, 0.98, [185, 38, 22], armorDark, armorWarnEdge, obsOpts, zone, 122);
@@ -7512,10 +7768,18 @@
             }
         } else if (e.type === 'SLIDER') {
             if (lvl === 0) {
+                // QUANTUM GRID: latająca płytka rombów i cybernetyczna siatka.
+                emitPrismSection(e.x, 0, 58, 58, 12, 12, 12, 68, 4, state.worldZ*0.015+e.phase, [28,20,78], [130,95,255], [210,180,255], obsOpts, zone, null);
+                emitPrismSection(e.x, 0, 12, 12, 68, 52, 52, 92, 4, -state.worldZ*0.012, [80,55,180], [90,225,255], [225,240,255], crystalBarrierOpts, zone, 98);
+            } else if (getZoneKind(lvl) === 'SOLAR_FLARE') {
+                // SOLAR FLARE: niska, smukła i ostro zakończona płytka słoneczna.
+                emitPrismSection(e.x, 0, 72, 18, 8, 56, 10, 34, 6, 0.2, [92, 48, 12], [255, 184, 48], [255, 238, 170], obsOpts, zone, null);
+                emitPrismSection(e.x, 0, 56, 10, 34, 28, 8, 74, 6, -0.2, [255, 132, 18], [255, 210, 90], [255, 248, 190], crystalBarrierOpts, zone, 80);
+            } else if (getZoneKind(lvl) === 'OUTRUN_SUNSET') {
                 // SEKTOR 1: Opływowy Klin Ślizgacza (Hover-Wedge)
                 emitPrismSection(e.x, 0, 62, 26, 8, 66, 30, 52, 6, 0, armorLight, armorDark, armorWarnEdge, obsOpts, zone, null);
                 emitPrismSection(e.x, 0, 66, 30, 52, 40, 18, 86, 6, 0, armorDark, armorLight, armorSteelEdge, obsOpts, zone, 92);
-            } else if (lvl === 1) {
+            } else if (getZoneKind(lvl) === 'CYBER_METROPOLIS') {
                 // SEKTOR 2: Dron Zaporowy H-Shield
                 const boxRot = Math.PI * 0.25;
                 emitPrismSection(e.x - 42, 0, 18, 28, 6, 16, 24, 90, 4, boxRot, armorDark, armorLight, armorWarnEdge, obsOpts, zone, 94);
@@ -7526,12 +7790,12 @@
                     frameToWorld(entFrame, e.x + 32, 58, -4),
                     frameToWorld(entFrame, e.x - 32, 58, -4)
                 ], 'rgba(255, 62, 24, 0.92)', '#ffd180', 1.1, -1, true, true);
-            } else if (lvl === 2) {
+            } else if (getZoneKind(lvl) === 'CRIMSON_CORE') {
                 // SEKTOR 3: Wirująca Pancerna Piła Tarczowa (Cyber-Saw)
                 const sawSpin = state.worldZ * 0.014 + e.phase;
                 emitPrismSection(e.x, 0, 24, 24, 14, 68, 68, 46, 6, sawSpin, armorDark, [215, 45, 20], armorWarnEdge, obsOpts, zone, null);
                 emitPrismSection(e.x, 0, 68, 68, 46, 22, 22, 80, 6, sawSpin, [215, 45, 20], armorLight, [255, 190, 80], obsOpts, zone, 88);
-            } else if (lvl === 3) {
+            } else if (getZoneKind(lvl) === 'EMERALD_MATRIX') {
                 // SEKTOR 4 (EMERALD MATRIX): Dwuostrzowy Strażnik Skanujący (Twin-Blade Firewall Drone)
                 emitPrismSection(e.x, 0, 66, 20, 14, 52, 16, 34, 4, 0, armorDark, armorLight, armorWarnEdge, obsOpts, zone, 36);
                 emitPrismSection(e.x, 0, 66, 20, 56, 52, 16, 78, 4, 0, armorLight, armorDark, armorWarnEdge, obsOpts, zone, 82);
@@ -7550,23 +7814,34 @@
             }
         } else if (e.type === 'CRYSTAL_BARRIER') {
             if (lvl === 0) {
+                // QUANTUM GRID: sześcienna brama glitch z ruchomymi satelitami rombowymi.
+                const qSp = state.worldZ*0.012+e.phase;
+                emitPrismSection(e.x, 0, 32,32,24,32,32,96,4,qSp,[24,18,74],[130,95,255],[215,185,255],crystalBarrierOpts,zone,108);
+                emitPrismSection(e.x-Math.cos(qSp)*34,0,10,10,52,10,10,82,4,-qSp,[75,48,170],[90,225,255],[220,245,255],crystalBarrierOpts,zone,88);
+                emitPrismSection(e.x+Math.cos(qSp)*34,0,10,10,52,10,10,82,4,-qSp,[75,48,170],[90,225,255],[220,245,255],crystalBarrierOpts,zone,88);
+            } else if (getZoneKind(lvl) === 'SOLAR_FLARE') {
+                // SOLAR FLARE: para długich bursztynowych kolców z płonącym okiem rdzenia.
+                emitPrismSection(e.x - 28, 0, 12, 12, 0, 7, 7, 126, 4, 0.12, [125, 62, 10], [255, 178, 42], [255, 246, 174], crystalBarrierOpts, zone, 138);
+                emitPrismSection(e.x + 28, 0, 12, 12, 0, 7, 7, 126, 4, -0.12, [125, 62, 10], [255, 178, 42], [255, 246, 174], crystalBarrierOpts, zone, 138);
+                emitPrismSection(e.x, 0, 3, 3, 58, 18, 18, 82, 6, state.worldZ * 0.014, [255, 142, 18], [255, 232, 130], [255, 255, 220], crystalBarrierOpts, zone, 96);
+            } else if (getZoneKind(lvl) === 'OUTRUN_SUNSET') {
                 // SEKTOR 1: Trio Kwarcowe
                 emitPrismSection(e.x,       0, 21, 21, 0, 15, 15, 102, 4, 0.3, emDark, emBright, emEdge, crystalBarrierOpts, zone, 138);
                 emitPrismSection(e.x - 26, -4, 15, 15, 0, 11, 11, 74,  4, 0.8, emDark, emBright, emEdge, crystalBarrierOpts, zone, 102);
                 emitPrismSection(e.x + 26,  4, 15, 15, 0, 11, 11, 76,  4, 0.1, emDark, emBright, emEdge, crystalBarrierOpts, zone, 105);
-            } else if (lvl === 1) {
+            } else if (getZoneKind(lvl) === 'CYBER_METROPOLIS') {
                 // SEKTOR 2: Lewitujący Stos Ogniw Danych
                 const sp = state.worldZ * 0.005 + e.phase;
                 emitPrismSection(e.x, 0, 28, 28, 8,  28, 28, 42,  4, sp,        emDark, emBright, emEdge, crystalBarrierOpts, zone, 45);
                 emitPrismSection(e.x, 0, 24, 24, 52, 24, 24, 86,  4, -sp * 1.3, emBright, emDark, emEdge, crystalBarrierOpts, zone, 89);
                 emitPrismSection(e.x, 0, 20, 20, 96, 18, 18, 128, 4, sp * 1.1,  emDark, emBright, emEdge, crystalBarrierOpts, zone, 138);
-            } else if (lvl === 2) {
+            } else if (getZoneKind(lvl) === 'CRIMSON_CORE') {
                 // SEKTOR 3: Brama Podwójnego Kła z okiem plazmowym
                 emitPrismSection(e.x - 28, 0, 17, 17, 0, 9, 9, 108, 4, 0.2, emDark, emBright, emEdge, crystalBarrierOpts, zone, 138);
                 emitPrismSection(e.x + 28, 0, 17, 17, 0, 9, 9, 108, 4, 0.6, emDark, emBright, emEdge, crystalBarrierOpts, zone, 138);
                 const eyeY = 68 + Math.sin(state.worldZ * 0.015 + e.phase) * 7;
                 emitPrismSection(e.x, 0, 2, 2, eyeY - 18, 15, 15, eyeY, 4, state.worldZ * 0.01, emBright, [180, 255, 220], [255, 255, 255], crystalBarrierOpts, zone, eyeY + 18);
-            } else if (lvl === 3) {
+            } else if (getZoneKind(lvl) === 'EMERALD_MATRIX') {
                 // SEKTOR 4 (EMERALD MATRIX): Hiper-Sześcian Matrycy z 2 satelitami bitowymi
                 const mSp = state.worldZ * 0.008 + e.phase;
                 emitPrismSection(e.x, 0, 28, 28, 36, 28, 28, 92, 4, mSp, emDark, emBright, emEdge, crystalBarrierOpts, zone, 108);
@@ -7593,6 +7868,16 @@
             // SPIKED (Lewitujące Miny / Reaktory Plazmowe)
             const hC = 62 + Math.sin(e.rot * 1.8) * 6;
             if (lvl === 0) {
+                // QUANTUM GRID: wirujący kwantowy romb z czterema ostro zakończonymi węzłami.
+                emitPrismSection(e.x,0,14,14,hC-34,14,14,hC+34,4,-e.rot,[24,18,74],[130,95,255],[215,185,255],crystalBarrierOpts,zone,hC+40);
+                for(let k=0;k<4;k++){
+                    const a=e.rot*1.7+k*Math.PI*.5;
+                    const p0=frameToWorld(entFrame,e.x+Math.cos(a)*12,hC+6,Math.sin(a)*12);
+                    const p1=frameToWorld(entFrame,e.x+Math.cos(a+.38)*58,hC,Math.sin(a+.38)*58);
+                    const p2=frameToWorld(entFrame,e.x+Math.cos(a+.75)*16,hC-6,Math.sin(a+.75)*16);
+                    pushShadedFace([p0,p1,p2],[135,95,255],[220,245,255],crystalBarrierOpts,zone);
+                }
+            } else if (getZoneKind(lvl) === 'SOLAR_FLARE') {
                 // SEKTOR 1: 6-ramienna Gwiazda Kolczasta
                 emitPrismSection(e.x, 0, 3, 3, hC - 40, 24, 24, hC, 4, e.rot, emDark, emBright, emEdge, crystalBarrierOpts, zone, hC + 40);
                 for (let k = 0; k < 4; k++) {
@@ -7628,8 +7913,12 @@
                 // SEKTOR 3: Podwójny Czworościan Gwiaździsty (Merkaba)
                 emitPrismSection(e.x, 0, 44, 44, hC - 26, 4, 4, hC + 44, 3, e.rot * 1.3, emDark, emBright, emEdge, crystalBarrierOpts, zone, null);
                 emitPrismSection(e.x, 0, 4, 4, hC - 44, 44, 44, hC + 26, 3, -e.rot * 1.3 + 1.05, emBright, emDark, [235, 255, 245], crystalBarrierOpts, zone, hC + 30);
-            } else if (lvl === 3) {
-                // SEKTOR 4 (EMERALD MATRIX): Wirujący Wirus Shuriken 4-ramienny
+            } else if (getZoneKind(lvl) === 'CRIMSON_CORE') {
+                // STREFA 3 (CRIMSON CORE): podwójny Merkaba.
+                emitPrismSection(e.x,0,44,44,hC-26,4,4,hC+44,3,e.rot*1.3,[85,18,12],[255,150,30],[255,220,120],crystalBarrierOpts,zone,null);
+                emitPrismSection(e.x,0,4,4,hC-44,44,44,hC+26,3,-e.rot*1.3+1.05,[255,130,24],[110,20,12],[255,245,180],crystalBarrierOpts,zone,hC+30);
+            } else if (getZoneKind(lvl) === 'EMERALD_MATRIX') {
+                // STREFA 4 (EMERALD MATRIX): Wirujący Wirus Shuriken 4-ramienny
                 emitPrismSection(e.x, 0, 14, 14, hC - 32, 14, 14, hC + 32, 4, -e.rot, emDark, emBright, emEdge, crystalBarrierOpts, zone, hC + 38);
                 for (let k = 0; k < 4; k++) {
                     const a = e.rot * 1.8 + k * Math.PI * 0.5;

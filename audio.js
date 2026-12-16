@@ -241,6 +241,11 @@ class SynthwaveAudio {
         let targetFreq = this.turboMode
             ? 5400
             : (1250 + comboBoost + speedBoost + bossBoost + buildUpFactor * 1600);
+        if (this.zoneIndex % 7 === 0) {
+            targetFreq += 1100;
+        } else if (this.zoneIndex % 7 === 3) {
+            targetFreq += 900;
+        }
         let targetQ = (!this.turboMode && ((this.shields === 1 && !this.overShield) || this.bossMode || buildUpFactor > 0.2))
             ? 3.8
             : 1.85;
@@ -330,8 +335,8 @@ class SynthwaveAudio {
             }
         } else if (!this.paused) {
             this.beatEvents.length = 0;
-            const lvl = this.zoneIndex % 5;
-            const bpmTable = [118, 128, 134, 132, 136];
+            const lvl = this.zoneIndex % 7;
+            const bpmTable = [140, 118, 128, 138, 134, 132, 136];
             const bpm = bpmTable[lvl] + (this.turboMode ? 14 : 0);
             const prevBeat = Math.floor(this.fallbackClock);
             this.fallbackClock += dt * (bpm / 60);
@@ -346,11 +351,11 @@ class SynthwaveAudio {
 
     update() {
         if (!this.ctx || this.ctx.state !== 'running' || this.muted || this.paused) return;
-        const lvl = this.zoneIndex % 5;
-        const bpmTable = [118, 128, 134, 132, 136];
+        const lvl = this.zoneIndex % 7;
+        const bpmTable = [140, 118, 128, 138, 134, 132, 136];
         let baseBpm = bpmTable[lvl];
         if (this.bossMode) {
-            baseBpm += (this.bossTier === 4 ? 10 : (this.bossTier === 2 ? 8 : 6)) + this.bossPhase * 3;
+            baseBpm += (this.bossTier === 6 ? 10 : (this.bossTier === 4 ? 8 : 6)) + this.bossPhase * 3;
         }
         const turboBpm = baseBpm + 14;
         // Stałe tempo utworu dla danego sektora (przyspiesza muzycznie tylko na żądanie w trybie TURBO!)
@@ -365,13 +370,19 @@ class SynthwaveAudio {
         while (this.nextNoteTime < this.ctx.currentTime + 0.12) {
             if (this.bossMode) {
                 this.scheduleBossStep(this.stepIndex, this.nextNoteTime, stepDur);
+            } else if (lvl === 0) {
+                this.scheduleQuantumGridStep(this.stepIndex, this.nextNoteTime, stepDur);
             } else if (lvl === 1) {
-                this.scheduleZone2Step(this.stepIndex, this.nextNoteTime, stepDur);
+                this.scheduleStep(this.stepIndex, this.nextNoteTime, stepDur);
             } else if (lvl === 2) {
-                this.scheduleZone3Step(this.stepIndex, this.nextNoteTime, stepDur);
+                this.scheduleZone2Step(this.stepIndex, this.nextNoteTime, stepDur);
             } else if (lvl === 3) {
-                this.scheduleZone4Step(this.stepIndex, this.nextNoteTime, stepDur);
+                this.scheduleSolarFlareStep(this.stepIndex, this.nextNoteTime, stepDur);
             } else if (lvl === 4) {
+                this.scheduleZone3Step(this.stepIndex, this.nextNoteTime, stepDur);
+            } else if (lvl === 5) {
+                this.scheduleZone4Step(this.stepIndex, this.nextNoteTime, stepDur);
+            } else if (lvl === 6) {
                 this.scheduleZone5Step(this.stepIndex, this.nextNoteTime, stepDur);
             } else {
                 this.scheduleStep(this.stepIndex, this.nextNoteTime, stepDur);
@@ -489,6 +500,139 @@ class SynthwaveAudio {
     }
 
     // Poziom 3 (CRIMSON CORE): Cyber-Metal / Trance Core 138 BPM (skala frygijska dominanta + tryb lokrycki przy 1 osłonie + Build-Up przed Bossem)
+    // SOLAR FLARE (138 BPM): baza nutowa i kroków CRIMSON CORE, jaśniejszy
+    // filtr, ostrzejszy lead i krótsze obwiednie perkusji.
+    scheduleSolarFlareStep(step, time, dur) {
+        const bar = Math.floor(step / 16);
+        const barStep = step % 16;
+        const cycleShift = ((this.cycle - 1) % 4) * 2;
+        const isCritical = (this.shields === 1 && !this.overShield);
+        const buildUp = (!this.bossMode && this.bossProgress > 0.85)
+            ? clamp((this.bossProgress - 0.85) / 0.15, 0, 1)
+            : 0;
+        const pitchClimb = buildUp > 0 ? Math.floor(buildUp * 4) : 0;
+
+        const solarRoots = [40, 41, 43, 41];
+        const root = solarRoots[bar] + cycleShift + pitchClimb;
+        const solarScale = isCritical
+            ? [0, 1, 3, 5, 6, 8, 10, 12]
+            : (bar === 0
+                ? [0, 1, 4, 7, 10, 12, 16, 19]
+                : (bar === 2 ? [0, 3, 7, 10, 12, 15, 19, 24] : [0, 4, 7, 11, 12, 16, 19, 24]));
+        if (barStep === 0) this.pushBeatEvent(time, 0, 0, root, solarScale);
+
+        let playKick = false;
+        let kickStrength = 1.0;
+        if (isCritical) {
+            playKick = (barStep === 0 || barStep === 2 || barStep === 8 || barStep === 10);
+            kickStrength = (barStep === 0 || barStep === 8) ? 1.0 : 0.72;
+        } else if (buildUp > 0.45) {
+            playKick = (barStep === 0);
+        } else {
+            playKick = (barStep % 4 === 0 || barStep === 14);
+            kickStrength = barStep === 14 ? 0.68 : 1.0;
+        }
+        if (playKick) {
+            this.pushBeatEvent(time, 1, kickStrength, root, solarScale);
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(178, time);
+            osc.frequency.exponentialRampToValueAtTime(42, time + 0.075);
+            gain.gain.setValueAtTime(0.52 * kickStrength, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.10);
+            osc.connect(gain);
+            gain.connect(this.limiter);
+            osc.start(time);
+            osc.stop(time + 0.11);
+        }
+
+        if (barStep % 4 !== 1) {
+            const oct = (barStep === 3 || barStep === 7 || barStep === 11 || barStep === 15) ? 12 : 0;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            this.attachPitchBend(osc);
+            osc.frequency.setValueAtTime(this.midiToFreq(root - 12 + oct), time);
+            gain.gain.setValueAtTime(0.18, time);
+            gain.gain.exponentialRampToValueAtTime(0.004, time + dur * 0.68);
+            osc.connect(gain);
+            gain.connect(this.musicFilter);
+            osc.start(time);
+            osc.stop(time + dur * 0.72);
+        }
+
+        const solarArp = isCritical
+            ? [12, 13, 15, 18, 17, 15, 13, 12]
+            : [12, 13, 16, 17, 19, 17, 16, 13];
+        const note = root + solarArp[barStep % solarArp.length];
+        const lead = this.ctx.createOscillator();
+        const leadGain = this.ctx.createGain();
+        lead.type = 'triangle';
+        this.attachPitchBend(lead);
+        lead.frequency.setValueAtTime(this.midiToFreq(note + (this.turboMode ? 12 : 0)), time);
+        leadGain.gain.setValueAtTime(0.118, time);
+        leadGain.gain.exponentialRampToValueAtTime(0.003, time + dur * 0.72);
+        lead.connect(leadGain);
+        leadGain.connect(this.musicFilter);
+        lead.start(time);
+        lead.stop(time + dur * 0.76);
+
+        if (barStep === 0 || barStep === 6) {
+            const chordIv = isCritical ? [0, 6] : [0, 7];
+            chordIv.forEach((iv) => {
+                const pOsc = this.ctx.createOscillator();
+                const pGain = this.ctx.createGain();
+                pOsc.type = 'square';
+                this.attachPitchBend(pOsc);
+                pOsc.frequency.setValueAtTime(this.midiToFreq(root + iv), time);
+                pGain.gain.setValueAtTime(0.058, time);
+                pGain.gain.exponentialRampToValueAtTime(0.002, time + dur * 2.1);
+                pOsc.connect(pGain);
+                pGain.connect(this.musicFilter);
+                pOsc.start(time);
+                pOsc.stop(time + dur * 2.2);
+            });
+        }
+
+        if (this.noiseBuffer) {
+            const isRollSnare = buildUp > 0.25 && (
+                (buildUp > 0.72 && barStep % 2 === 0) ||
+                (buildUp > 0.45 && barStep % 4 === 0)
+            );
+            if (barStep === 4 || barStep === 12 || isRollSnare) {
+                this.pushBeatEvent(time, 2, isRollSnare ? 0.62 : 1.0, root, solarScale);
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = this.noiseBuffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(2200 + buildUp * 700, time);
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(isRollSnare ? 0.16 : 0.23, time);
+                gain.gain.exponentialRampToValueAtTime(0.003, time + 0.11);
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.limiter);
+                noise.start(time);
+                noise.stop(time + 0.12);
+            } else if (barStep % 2 === 1) {
+                const hat = this.ctx.createBufferSource();
+                hat.buffer = this.noiseBuffer;
+                const hatFilter = this.ctx.createBiquadFilter();
+                hatFilter.type = 'highpass';
+                hatFilter.frequency.setValueAtTime(8200, time);
+                const hatGain = this.ctx.createGain();
+                hatGain.gain.setValueAtTime(0.052, time);
+                hatGain.gain.exponentialRampToValueAtTime(0.002, time + 0.035);
+                hat.connect(hatFilter);
+                hatFilter.connect(hatGain);
+                hatGain.connect(this.limiter);
+                hat.start(time);
+                hat.stop(time + 0.040);
+            }
+        }
+    }
+
     scheduleZone3Step(step, time, dur) {
         const bar = Math.floor(step / 16);
         const barStep = step % 16;
@@ -627,6 +771,87 @@ class SynthwaveAudio {
     }
 
     // Poziom 4 (EMERALD MATRIX): Acid / Goa Cyber-Synthwave 132 BPM (puls linii 303 w skali doryckiej + kaskady kodu)
+    // QUANTUM GRID (140 BPM): baza nutowa EMERALD MATRIX, cyfrowy filtr
+    // i krótsze, bardziej geometryczne obwiednie bez zmiany quarterBeat.
+    scheduleQuantumGridStep(step, time, dur) {
+        const bar = Math.floor(step / 16);
+        const barStep = step % 16;
+        const cycleShift = ((this.cycle - 1) % 4) * 2;
+        const isCritical = (this.shields === 1 && !this.overShield);
+        const buildUp = (!this.bossMode && this.bossProgress > 0.85)
+            ? clamp((this.bossProgress - 0.85) / 0.15, 0, 1)
+            : 0;
+        const quantumRoots = [45, 43, 48, 41];
+        const root = quantumRoots[bar] + cycleShift + (buildUp > 0 ? Math.floor(buildUp * 4) : 0);
+        const scale = isCritical
+            ? [0, 1, 3, 6, 7, 10, 12, 15]
+            : [0, 3, 7, 10, 12, 15, 19, 22];
+        if (barStep === 0) this.pushBeatEvent(time, 0, 0, root, scale);
+
+        const playKick = isCritical
+            ? (barStep === 0 || barStep === 8)
+            : (barStep % 4 === 0);
+        if (playKick) {
+            this.pushBeatEvent(time, 1, isCritical ? 0.9 : 1.0, root, scale);
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(152, time);
+            osc.frequency.exponentialRampToValueAtTime(36, time + 0.09);
+            gain.gain.setValueAtTime(0.50, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+            osc.connect(gain);
+            gain.connect(this.limiter);
+            osc.start(time);
+            osc.stop(time + 0.13);
+        }
+
+        const bass303 = [0, 0, 12, 7, 3, 12, 10, 7];
+        if (barStep % 2 === 0) {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            this.attachPitchBend(osc);
+            osc.frequency.setValueAtTime(this.midiToFreq(root - 12 + bass303[(barStep / 2) % bass303.length]), time);
+            gain.gain.setValueAtTime(0.15, time);
+            gain.gain.exponentialRampToValueAtTime(0.004, time + dur * 0.72);
+            osc.connect(gain);
+            gain.connect(this.musicFilter);
+            osc.start(time);
+            osc.stop(time + dur * 0.76);
+        }
+
+        const arp = [12, 15, 19, 22, 15, 12, 19, 24];
+        const lead = this.ctx.createOscillator();
+        const leadGain = this.ctx.createGain();
+        lead.type = 'sawtooth';
+        this.attachPitchBend(lead);
+        lead.frequency.setValueAtTime(this.midiToFreq(root + arp[barStep % arp.length] + (this.turboMode ? 12 : 0)), time);
+        leadGain.gain.setValueAtTime(0.09, time);
+        leadGain.gain.exponentialRampToValueAtTime(0.003, time + dur * 0.76);
+        lead.connect(leadGain);
+        leadGain.connect(this.musicFilter);
+        lead.start(time);
+        lead.stop(time + dur * 0.8);
+
+        if (this.noiseBuffer && (barStep === 4 || barStep === 12 || (buildUp > 0.45 && barStep % 4 === 0))) {
+            this.pushBeatEvent(time, 2, 0.82, root, scale);
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = this.noiseBuffer;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(3600 + buildUp * 1400, time);
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.17, time);
+            gain.gain.exponentialRampToValueAtTime(0.003, time + 0.09);
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.limiter);
+            noise.start(time);
+            noise.stop(time + 0.10);
+        }
+    }
+
     scheduleZone4Step(step, time, dur) {
         const bar = Math.floor(step / 16);
         const barStep = step % 16;
@@ -880,11 +1105,11 @@ class SynthwaveAudio {
     scheduleBossStep(step, time, dur) {
         const bar = Math.floor(step / 16);
         const barStep = step % 16;
-        const isOverlord = (this.bossTier === 2 || this.bossTier === 4);
+        const isOverlord = (this.bossTier === 4 || this.bossTier === 6);
         const phase = this.bossPhase; // 0, 1 lub 2 (Double-Time)
-        const baseRoot = this.bossTier === 4
+        const baseRoot = this.bossTier === 6
             ? [37, 38, 40, 35][bar]
-            : (this.bossTier === 2 ? [38, 39, 41, 37][bar] : (this.bossTier === 3 ? [40, 43, 41, 45][bar] : [43, 44, 46, 42][bar]));
+            : (this.bossTier === 4 ? [38, 39, 41, 37][bar] : (this.bossTier === 5 ? [40, 43, 41, 45][bar] : (this.bossTier === 0 ? [43, 42, 45, 40][bar] : (this.bossTier === 3 ? [43, 42, 45, 40][bar] : [43, 44, 46, 42][bar]))));
         const root = baseRoot + ((this.cycle - 1) % 3);
         const bossScale = [0, 3, 6, 7, 10, 12, 15, 19];
         if (barStep === 0) this.pushBeatEvent(time, 0, 0, root, bossScale);

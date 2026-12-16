@@ -32,6 +32,19 @@ To maintain a locked **60 FPS** without audio crackling or garbage-collection sp
 
 ## 2. Key Extension Points for AI Agents
 
+### SOLAR FLARE quick-test sector
+* `game.js`: `ZONES[3]` contains the procedural dark-gold/deep-brown/warm-amber palette and is explicitly marked for Sector 4 in the future 10-sector campaign.
+* `game.js`: `spawnSectorSignatureSetPiece(3, ...)` reuses CRIMSON CORE chain-reactor/geyser beats with slimmer radii, taller flares and sharper obstacle proportions.
+* `game.js`: `spawnWaveAtZ()` identifies SOLAR FLARE as `lvl === 3`, adds `SOLAR_CROWN` arches and Solaris chain-reactor wave variants.
+* `game.js`: Boss tier `3` renders `FLARE-0` in `enqueueSectorBoss3D()`, with matching AI behavior in `updateBoss()`.
+* `audio.js`: `scheduleSolarFlareStep()` reuses the CRIMSON CORE roots, progression and step scheme at 138 BPM. It uses brighter filter targets, square/saw-to-triangle accents and shorter percussive envelopes while preserving quarter-beat events and upgrade layers.
+
+### QUANTUM GRID quick-test sector
+* `game.js`: `ZONES[0]` contains the cobalt/violet procedural palette and is explicitly marked for Sector 6 in the future 10-sector campaign.
+* `game.js`: `spawnSectorSignatureSetPiece(0, ...)` reuses EMERALD MATRIX Phase-Gate and quarter-beat Glitch mechanics with diamond/cube geometry.
+* `game.js`: `spawnWaveAtZ()` identifies QUANTUM GRID as `lvl === 0`; `enqueueSectorBoss3D()` and `updateBoss()` use the tier-0 `GRID-0` quantum boss variant.
+* `audio.js`: `scheduleQuantumGridStep()` reuses EMERALD MATRIX roots and step structure at 140 BPM, with a brighter/cyber filter, square 303-like bass and short glitch envelopes. It retains `quarterBeat` and `shaker/counterpoint/shimmer` behavior.
+
 When expanding the game, hook new features into these exact locations:
 
 ### A. Adding a New Sector (Sector 6+)
