@@ -6690,8 +6690,8 @@
     /* ====================================================================
        10B. MODELE 3D BOSSÓW (HELIOS-I, AEGIS-II ORAZ WIELKI OMEGA OVERLORD)
        ==================================================================== */
-    const bossArmorOpts = { specular: 1.35, shininess: 44, rim: 0.55, edgeAlpha: 0.88, lineWidth: 1.25 };
-    const bossCoreOpts = { specular: 1.8, shininess: 60, rim: 0.8, emissive: 0.45, edgeAlpha: 0.95, lineWidth: 1.3 };
+    const bossArmorOpts = { specular: 0.72, shininess: 24, rim: 0.24, edgeAlpha: 0.68, lineWidth: 0.9 };
+    const bossCoreOpts = { specular: 1.05, shininess: 36, rim: 0.42, emissive: 0.16, edgeAlpha: 0.78, lineWidth: 1.0 };
 
     function enqueueBossOctaModule(FW, cx, cy, cz, rx, ry, rz, baseRgb, edgeRgb, opts, zone, doReflect) {
         const top = FW(cx, cy + ry, cz);
@@ -6731,7 +6731,7 @@
         };
 
         // Cień kontaktowy pod Bossem na asfalcie
-        const shSpan = boss.tier === 6 ? 210 : (boss.tier === 4 ? 195 : (boss.tier === 5 ? 125 : (boss.tier === 2 ? 115 : (boss.tier === 0 ? 105 : 88))));
+        const shSpan = boss.tier === 6 ? 165 : (boss.tier === 4 ? 175 : (boss.tier === 5 ? 135 : (boss.tier === 2 ? 105 : (boss.tier === 0 ? 145 : (boss.tier === 3 ? 140 : 72)))));
         pushFlatFace([
             frameToWorld(entFrame, boss.x - shSpan, 0.85, -45),
             frameToWorld(entFrame, boss.x + shSpan, 0.85, -45),
@@ -6743,108 +6743,129 @@
         const flashWhite = [255, 245, 220];
 
         if (boss.tier === 0) {
-            // POLICE LOCKDOWN BOSS: ENFORCER-0 — grafitowy przechwytujący inter­ceptor z czerwono-niebieską sygnaturą.
-            const hullCol = hitMix > 0.1 ? flashWhite : [18, 28, 46];
-            const coreCol = hitMix > 0.1 ? flashWhite : [70, 180, 255];
-            enqueueBossOctaModule(FW, 0, 0, 0, 74, 30, 40, hullCol, [255, 95, 45], bossArmorOpts, zone, doReflect);
-            enqueueBossOctaModule(FW, 0, 0, -38, 28, 20, 22, coreCol, [225, 245, 255], bossCoreOpts, zone, false);
+            // Level 7: Concrete Rain — a bunker that shifts in discrete steps.
+            const step = Math.floor(boss.rot * 0.55) % 3;
+            const stepX = [-10, 0, 10][step];
+            const stepY = [0, 5, -4][step];
+            const hullCol = hitMix > 0.1 ? flashWhite : [43, 45, 46];
+            const armorCol = hitMix > 0.1 ? flashWhite : [59, 61, 62];
+            const coreCol = hitMix > 0.1 ? flashWhite : [102, 91, 72];
+
+            enqueueBossOctaModule(FW, stepX, stepY, 0, 82, 38, 46, hullCol, [104, 108, 108], bossArmorOpts, zone, doReflect);
+            enqueueBossOctaModule(FW, stepX, 36 + stepY, 8, 60, 13, 32, armorCol, [126, 128, 124], bossArmorOpts, zone, false);
             for (const s of [-1, 1]) {
-                const sx = s * (70 + Math.sin(boss.rot*1.5)*8);
-                enqueueBossOctaModule(FW, sx, 4, 4, 20, 20, 44, [28, 58, 88], [255, 70, 45], bossArmorOpts, zone, doReflect);
-                pushFlatFace([FW(s*32,18,8),FW(s*108,28,-12),FW(s*108,-8,-12),FW(s*32,-12,8)], s<0?'rgba(70,180,255,0.78)':'rgba(255,70,45,0.78)', '#ffffff', 1.2,-2,true);
+                enqueueBossOctaModule(FW, stepX + s * 70, -5 + stepY, -4, 24, 28, 32, armorCol, [112, 114, 110], bossArmorOpts, zone, false);
             }
+            enqueueBossOctaModule(FW, 0, -1, -42, 28, 24, 16, coreCol, [146, 132, 105], bossCoreOpts, zone, false);
         } else if (boss.tier === 1) {
-            // BOSS 1: HELIOS-I (Strażnik Horyzontu - złoto-magentowy dron solarny z 4 wirującymi ostrzami pryzmatycznymi)
-            const hullCol = hitMix > 0.1 ? flashWhite : [68, 18, 86];
-            const coreCol = hitMix > 0.1 ? flashWhite : [0, 235, 125];
-            const wingCol = [255, 165, 20];
+            // Level 1: Sub Bass Drift — a narrow monolith with a slow, pulsing core.
+            const swayX = Math.sin(boss.rot * 0.42) * 8;
+            const pulse = 0.88 + (Math.sin(boss.rot * 1.1) + 1) * 0.08;
+            const hullCol = hitMix > 0.1 ? flashWhite : [31, 37, 43];
+            const coreCol = hitMix > 0.1 ? flashWhite : [66, 94, 101];
 
-            enqueueBossOctaModule(FW, 0, 0, 0, 56, 36, 44, hullCol, [255, 60, 175], bossArmorOpts, zone, doReflect);
-            // Wrażliwy szmaragdowy rdzeń z przodu od strony gracza
-            enqueueBossOctaModule(FW, 0, 0, -32, 26, 24, 22, coreCol, [200, 255, 230], bossCoreOpts, zone, false);
-
-            // 4 obracające się łopaty solarne wokół rdzenia
-            for (let k = 0; k < 4; k++) {
-                const a = boss.rot + (k * Math.PI * 0.5);
-                const ca = Math.cos(a), sa = Math.sin(a);
-                const pIn1 = FW(ca * 48 - sa * 12, sa * 48 + ca * 12, 4);
-                const pIn2 = FW(ca * 48 + sa * 12, sa * 48 - ca * 12, 4);
-                const pTip = FW(ca * 112, sa * 112, -8);
-                pushShadedFace([pIn1, pTip, pIn2], wingCol, [255, 245, 160], bossCoreOpts, zone);
-                pushShadedFace([pIn2, pTip, pIn1], wingCol, [255, 245, 160], bossCoreOpts, zone);
-            }
+            enqueueBossOctaModule(FW, swayX, 8, 0, 34, 72, 26, hullCol, [83, 106, 112], bossArmorOpts, zone, doReflect);
+            enqueueBossOctaModule(FW, swayX, 5, -30, 18 * pulse, 30 * pulse, 12, coreCol, [127, 162, 163], bossCoreOpts, zone, false);
+            pushFlatFace([
+                FW(swayX - 2, -54, 4), FW(swayX + 2, -54, 4),
+                FW(swayX + 2, 54, 4), FW(swayX - 2, 54, 4)
+            ], 'rgba(125, 157, 160, 0.42)', '', 0, -2, true);
         } else if (boss.tier === 2) {
-            // BOSS 2: AEGIS-II (Egzekutor Metropolis - dwuskrzydłowa kanonierka korporacyjna z tarczami bocznymi)
-            const hullCol = hitMix > 0.1 ? flashWhite : [22, 36, 78];
-            const coreCol = hitMix > 0.1 ? flashWhite : [0, 240, 140];
-            const podCol  = [40, 20, 88];
+            // Level 2: Tape Echo — an open ring with markers sliding around its rim.
+            const ringIn = 68;
+            const ringOut = 82;
+            const ringSegments = 12;
+            const corePulse = 0.82 + (Math.sin(boss.rot * 0.9) + 1) * 0.09;
+            const ringCol = hitMix > 0.1 ? 'rgba(205, 211, 207, 0.72)' : 'rgba(67, 82, 88, 0.62)';
+            const coreCol = hitMix > 0.1 ? flashWhite : [78, 105, 110];
 
-            enqueueBossOctaModule(FW, 0, 0, 0, 68, 32, 48, hullCol, [0, 235, 255], bossArmorOpts, zone, doReflect);
-            enqueueBossOctaModule(FW, 0, -2, -36, 30, 22, 22, coreCol, [190, 255, 235], bossCoreOpts, zone, false);
-
-            // Dwie pancerne gondole skrzydłowe z pylonami laserowymi
-            for (const s of [-1, 1]) {
-                const wx = s * 92;
-                enqueueBossOctaModule(FW, wx, 4, 8, 28, 38, 42, podCol, [175, 95, 255], bossArmorOpts, zone, doReflect);
-                // Łącznik skrzydła z proceduralnym pasem świetlnym
+            for (let k = 0; k < ringSegments; k++) {
+                if (k === 3 || k === 9) continue;
+                const a0 = k / ringSegments * Math.PI * 2;
+                const a1 = (k + 0.82) / ringSegments * Math.PI * 2;
                 pushFlatFace([
-                    FW(s * 48, 6, -12),
-                    FW(s * 76, 8, -8),
-                    FW(s * 76, -4, -8),
-                    FW(s * 48, -4, -12)
-                ], 'rgba(0, 235, 255, 0.82)', '#ffffff', 1.0, 0, true);
+                    FW(Math.cos(a0) * ringIn, Math.sin(a0) * ringIn, -6),
+                    FW(Math.cos(a0) * ringOut, Math.sin(a0) * ringOut, -6),
+                    FW(Math.cos(a1) * ringOut, Math.sin(a1) * ringOut, -6),
+                    FW(Math.cos(a1) * ringIn, Math.sin(a1) * ringIn, -6)
+                ], ringCol, 'rgba(122, 145, 147, 0.58)', 0.65, -2, true);
+            }
+
+            enqueueBossOctaModule(FW, 0, 0, -14, 24 * corePulse, 24 * corePulse, 14, coreCol, [123, 158, 158], bossCoreOpts, zone, false);
+            for (let k = 0; k < 3; k++) {
+                const a = boss.rot * 0.48 + k * Math.PI * 2 / 3;
+                enqueueBossOctaModule(FW, Math.cos(a) * 76, Math.sin(a) * 76, -2, 8, 8, 8, [74, 91, 94], [139, 158, 157], bossArmorOpts, zone, false);
             }
         } else if (boss.tier === 3) {
-            // SOLAR FLARE BOSS: FLARE-0 — smukły złoto-bursztynowy procesor.
-            const hullCol = hitMix > 0.1 ? flashWhite : [82,42,10];
-            const coreCol = hitMix > 0.1 ? flashWhite : [255,188,56];
-            enqueueBossOctaModule(FW,0,0,0,72,26,38,hullCol,[255,238,164],bossArmorOpts,zone,doReflect);
-            enqueueBossOctaModule(FW,0,0,-38,24,18,20,coreCol,[255,255,220],bossCoreOpts,zone,false);
-            for(const s of [-1,1]){
-                enqueueBossOctaModule(FW,s*78,4,4,18,26,48,[140,68,12],[255,178,42],bossArmorOpts,zone,doReflect);
-                pushShadedFace([FW(s*46,18,8),FW(s*118,22,-18),FW(s*54,-10,-12)],[255,132,20],[255,238,150],bossCoreOpts,zone);
-            }
-        } else if (boss.tier === 5) {
-            // BOSS 4: VIPER-IV (Fantom Matrycy - zwinny cyber-wąż przechwytujący z podwójnym ogonem i kłami reaktorowymi)
-            const hullCol = hitMix > 0.1 ? flashWhite : [10, 48, 36];
-            const finCol  = [18, 84, 62];
-            const coreCol = hitMix > 0.1 ? flashWhite : [0, 255, 145];
+            // Level 4: Lowpass Fog — broad shutters reveal a variable central opening.
+            const opening = 28 + (Math.sin(boss.rot * 0.48) + 1) * 18;
+            const panelInner = opening * 0.5;
+            const panelOuter = panelInner + 78;
+            const fogAlpha = 0.32 + (Math.sin(boss.rot * 0.32) + 1) * 0.08;
+            const panelCol = hitMix > 0.1 ? flashWhite : [55, 62, 64];
+            const coreCol = hitMix > 0.1 ? flashWhite : [88, 106, 108];
 
-            enqueueBossOctaModule(FW, 0, 0, 0, 62, 26, 54, hullCol, [0, 255, 148], bossArmorOpts, zone, doReflect);
-            enqueueBossOctaModule(FW, 0, -2, -40, 28, 20, 24, coreCol, [210, 255, 235], bossCoreOpts, zone, false);
-
-            // Dwa wygięte do przodu kły skrzydłowe + pulsujące ogony stingerów
             for (const s of [-1, 1]) {
-                const sway = Math.sin(boss.rot * 2.2 + s) * 10;
-                enqueueBossOctaModule(FW, s * 86, 6 + sway * 0.4, -14, 22, 18, 48, finCol, [80, 255, 190], bossArmorOpts, zone, doReflect);
-                enqueueBossOctaModule(FW, s * 46, 26, 28, 14, 28, 30, hullCol, [0, 243, 255], bossArmorOpts, zone, false);
+                enqueueBossOctaModule(FW, s * (panelInner + 42), -6, 0, 42, 30, 18, panelCol, [105, 117, 117], bossArmorOpts, zone, doReflect);
+                const xIn = s * panelInner;
+                const xOut = s * panelOuter;
+                pushFlatFace([
+                    FW(xIn, -32, -4), FW(xOut, -32, -4),
+                    FW(xOut, 24, -4), FW(xIn, 24, -4)
+                ], `rgba(65, 73, 75, ${fogAlpha.toFixed(2)})`, 'rgba(124, 134, 133, 0.52)', 0.6, -3, true);
+            }
+            enqueueBossOctaModule(FW, 0, 28, -5, panelInner + 18, 8, 14, panelCol, [110, 121, 121], bossArmorOpts, zone, false);
+            enqueueBossOctaModule(FW, 0, -5, -24, 21, 20, 12, coreCol, [130, 148, 147], bossCoreOpts, zone, false);
+        } else if (boss.tier === 5) {
+            // Level 5: Moss & Echo — six restrained arms open and fold around one core.
+            const pulse = 0.86 + (Math.sin(boss.rot * 0.75) + 1) * 0.08;
+            const armCol = hitMix > 0.1 ? flashWhite : [48, 66, 54];
+            const coreCol = hitMix > 0.1 ? flashWhite : [78, 105, 86];
+
+            enqueueBossOctaModule(FW, 0, 0, -8, 25 * pulse, 25 * pulse, 20, coreCol, [130, 151, 129], bossCoreOpts, zone, false);
+            for (let k = 0; k < 6; k++) {
+                const a = boss.rot * 0.12 + k * Math.PI / 3;
+                const length = 62 + Math.sin(boss.rot * 0.62 + k * 0.8) * 18;
+                const ux = Math.cos(a), uy = Math.sin(a);
+                const px = -uy, py = ux;
+                const x0 = ux * 25, y0 = uy * 25;
+                const x1 = ux * length, y1 = uy * length;
+                pushFlatFace([
+                    FW(x0 + px * 5, y0 + py * 5, -4),
+                    FW(x1 + px * 3, y1 + py * 3, -4),
+                    FW(x1 - px * 3, y1 - py * 3, -4),
+                    FW(x0 - px * 5, y0 - py * 5, -4)
+                ], 'rgba(57, 78, 63, 0.76)', 'rgba(111, 137, 112, 0.64)', 0.7, -3, true);
+                enqueueBossOctaModule(FW, x1, y1, -3, 7, 7, 8, armCol, [127, 149, 124], bossArmorOpts, zone, false);
             }
         } else if (boss.tier === 6) {
-            // FINAŁOWY BOSS 6: CHRONOS PRIME (Władca Osobliwości - 3-modułowy Astralny Pancernik z Pylonami Czasoprzestrzeni i Aureolą Akrecyjną!)
+            // Level 8: Deep Void — an eclipse core, thin corona, and slow orbital bodies.
             const shieldsUp = (boss.leftWingHp > 0 || boss.rightWingHp > 0);
-            const hullCol = hitMix > 0.1 ? flashWhite : [26, 14, 62];
-            const crownCol = [54, 28, 110];
-            const coreCol = hitMix > 0.1 ? flashWhite : (shieldsUp ? [95, 55, 140] : [0, 255, 145]);
+            const hullCol = hitMix > 0.1 ? flashWhite : [15, 18, 24];
+            const coreCol = hitMix > 0.1 ? flashWhite : (shieldsUp ? [48, 54, 61] : [70, 82, 85]);
 
-            enqueueBossOctaModule(FW, 0, 0, 10, 94, 52, 66, hullCol, [255, 208, 65], bossArmorOpts, zone, doReflect);
-            enqueueBossOctaModule(FW, 0, 54, 14, 46, 38, 38, crownCol, [140, 230, 255], bossArmorOpts, zone, false);
-            enqueueBossOctaModule(FW, 0, -4, -46, 40, 36, 28, coreCol, shieldsUp ? [255, 195, 65] : [215, 255, 235], bossCoreOpts, zone, false);
+            enqueueBossOctaModule(FW, 0, 0, -8, 58, 56, 32, hullCol, [76, 84, 89], bossArmorOpts, zone, doReflect);
+            enqueueBossOctaModule(FW, 0, 0, -38, 28, 30, 18, coreCol, [121, 136, 137], bossCoreOpts, zone, false);
 
-            // Wirująca złota aureola osobliwości nad koroną Chronosa
-            const haloSegs = 8;
-            const hRadIn = 64, hRadOut = 78;
-            for (let k = 0; k < haloSegs; k++) {
-                const a0 = boss.rot * 0.9 + (k / haloSegs) * Math.PI * 2;
-                const a1 = boss.rot * 0.9 + ((k + 1) / haloSegs) * Math.PI * 2;
+            const coronaInner = 86;
+            const coronaOuter = 94;
+            for (let k = 0; k < 16; k++) {
+                if (k % 4 === 2) continue;
+                const a0 = boss.rot * 0.11 + k / 16 * Math.PI * 2;
+                const a1 = boss.rot * 0.11 + (k + 0.72) / 16 * Math.PI * 2;
                 pushFlatFace([
-                    FW(Math.cos(a0) * hRadIn,  82, 14 + Math.sin(a0) * hRadIn * 0.5),
-                    FW(Math.cos(a0) * hRadOut, 82, 14 + Math.sin(a0) * hRadOut * 0.5),
-                    FW(Math.cos(a1) * hRadOut, 82, 14 + Math.sin(a1) * hRadOut * 0.5),
-                    FW(Math.cos(a1) * hRadIn,  82, 14 + Math.sin(a1) * hRadIn * 0.5)
-                ], (k & 1) === 0 ? 'rgba(255, 210, 70, 0.88)' : 'rgba(130, 225, 255, 0.78)', '#ffffff', 1.0, -3, true);
+                    FW(Math.cos(a0) * coronaInner, Math.sin(a0) * coronaInner * 0.78, 4),
+                    FW(Math.cos(a0) * coronaOuter, Math.sin(a0) * coronaOuter * 0.78, 4),
+                    FW(Math.cos(a1) * coronaOuter, Math.sin(a1) * coronaOuter * 0.78, 4),
+                    FW(Math.cos(a1) * coronaInner, Math.sin(a1) * coronaInner * 0.78, 4)
+                ], 'rgba(86, 97, 103, 0.44)', 'rgba(139, 151, 153, 0.52)', 0.55, -4, true);
             }
 
-            // 2 Orbitujące Pylony Czasoprzestrzeni (na x = -155 oraz x = +155)
+            for (let k = 0; k < 3; k++) {
+                const a = boss.rot * 0.16 + k * Math.PI * 2 / 3;
+                enqueueBossOctaModule(FW, Math.cos(a) * 112, Math.sin(a) * 82, 10, 9, 9, 9, [52, 60, 65], [121, 132, 136], bossArmorOpts, zone, false);
+            }
+
             const pylons = [
                 { side: -1, hp: boss.leftWingHp, flash: boss.leftFlash },
                 { side:  1, hp: boss.rightWingHp, flash: boss.rightFlash }
@@ -6853,56 +6874,59 @@
                 const wg = pylons[w];
                 if (wg.hp <= 0) continue;
                 const wx = wg.side * 155;
-                const bobP = Math.sin(boss.rot * 2 + wg.side) * 8;
-                const wCol = wg.flash > 0.1 ? flashWhite : [0, 215, 115];
+                const bobP = Math.sin(boss.rot * 0.42 + wg.side) * 4;
+                const wCol = wg.flash > 0.1 ? flashWhite : [63, 74, 72];
 
-                enqueueBossOctaModule(FW, wg.side * 102, 4, 8, 38, 16, 24, [38, 22, 82], [255, 205, 65], bossArmorOpts, zone, false);
-                enqueueBossOctaModule(FW, wx, bobP, -6, 44, 52, 42, wCol, [205, 255, 230], bossCoreOpts, zone, doReflect);
-
+                enqueueBossOctaModule(FW, wg.side * 112, 0, 0, 34, 8, 14, [34, 39, 43], [81, 91, 94], bossArmorOpts, zone, false);
+                enqueueBossOctaModule(FW, wx, bobP, -5, 28, 28, 22, wCol, [130, 144, 141], bossCoreOpts, zone, doReflect);
                 pushFlatFace([
-                    FW(wx - wg.side * 30, bobP + 2, -26),
-                    FW(wg.side * 44, 4, -50),
-                    FW(wg.side * 44, -6, -50),
-                    FW(wx - wg.side * 30, bobP - 6, -26)
-                ], 'rgba(255, 208, 70, 0.82)', '#80e8ff', 1.0, -4, true);
-            }
-
-            if (shieldsUp) {
-                const shR = 68;
-                for (let k = 0; k < 6; k++) {
-                    const a0 = -boss.rot * 0.9 + (k / 6) * Math.PI * 2;
-                    const a1 = -boss.rot * 0.9 + ((k + 1) / 6) * Math.PI * 2;
-                    pushFlatFace([
-                        FW(0, -4, -68),
-                        FW(Math.cos(a0) * shR, -4 + Math.sin(a0) * shR, -64),
-                        FW(Math.cos(a1) * shR, -4 + Math.sin(a1) * shR, -64)
-                    ], 'rgba(180, 95, 255, 0.34)', 'rgba(255, 215, 85, 0.9)', 1.15, -8, true);
-                }
+                    FW(wg.side * 84, 4, -4), FW(wg.side * 127, 3, -4),
+                    FW(wg.side * 127, -3, -4), FW(wg.side * 84, -4, -4)
+                ], 'rgba(102, 113, 114, 0.4)', '', 0, -4, true);
             }
         } else if (boss.tier === 7) {
-            // QUANTUM GRID BOSS: GRID-0 — kobaltowo-fioletowy rdzeń w sześciennej siatce.
-            const hullCol = hitMix > 0.1 ? flashWhite : [28,18,82];
-            const coreCol = hitMix > 0.1 ? flashWhite : [130,95,255];
-            enqueueBossOctaModule(FW,0,0,0,74,30,40,hullCol,[205,180,255],bossArmorOpts,zone,doReflect);
-            enqueueBossOctaModule(FW,0,0,-38,28,20,22,coreCol,[220,245,255],bossCoreOpts,zone,false);
-            for(const s of [-1,1]){
-                enqueueBossOctaModule(FW,s*78,4,4,20,20,44,[75,48,170],[150,225,255],bossArmorOpts,zone,doReflect);
-                pushFlatFace([FW(s*32,18,8),FW(s*108,28,-12),FW(s*108,-8,-12),FW(s*32,-12,8)],'rgba(118,95,255,0.72)','rgba(210,245,255,0.92)',1.2,-2,true);
-            }
+            // Level 6: Phase Shift — two offset planes converge and separate slowly.
+            const phase = Math.sin(boss.rot * 0.55) * 34;
+            const converge = 0.78 + (Math.cos(boss.rot * 0.55) + 1) * 0.11;
+            const hullCol = hitMix > 0.1 ? flashWhite : [39, 43, 48];
+            const coreCol = hitMix > 0.1 ? flashWhite : [88, 98, 105];
+            const halfX = 64 * converge;
+            const halfY = 76 * converge;
+
+            pushFlatFace([
+                FW(phase - halfX, 0, -22),
+                FW(phase, halfY, -22),
+                FW(phase + halfX, 0, -22),
+                FW(phase, -halfY, -22)
+            ], 'rgba(77, 89, 94, 0.54)', 'rgba(137, 151, 153, 0.58)', 0.7, -4, true);
+            pushFlatFace([
+                FW(-phase - halfX, 0, 20),
+                FW(-phase, halfY, 20),
+                FW(-phase + halfX, 0, 20),
+                FW(-phase, -halfY, 20)
+            ], 'rgba(52, 61, 68, 0.52)', 'rgba(110, 124, 129, 0.54)', 0.7, -5, true);
+            enqueueBossOctaModule(FW, 0, 0, -2, 27, 30, 20, coreCol, [139, 151, 151], bossCoreOpts, zone, false);
+            enqueueBossOctaModule(FW, 0, 0, 0, 78, 20, 10, hullCol, [101, 114, 118], bossArmorOpts, zone, doReflect);
         } else if (boss.tier === 4) {
-            // BOSS 4: OMEGA-III (Kolosalny, 3-modułowy Pancernik Rdzenia!)
+            // Level 3: Dub Delay — a crossbar with suspended weights and a cascading sway.
             const shieldsUp = (boss.leftWingHp > 0 || boss.rightWingHp > 0);
-            const hullCol = hitMix > 0.1 ? flashWhite : [56, 12, 18];
-            const crownCol = [92, 22, 14];
-            const coreCol = hitMix > 0.1 ? flashWhite : (shieldsUp ? [120, 35, 35] : [0, 250, 130]);
+            const beamCol = hitMix > 0.1 ? flashWhite : [61, 58, 51];
+            const weightCol = hitMix > 0.1 ? flashWhite : [74, 67, 55];
+            const coreCol = hitMix > 0.1 ? flashWhite : (shieldsUp ? [92, 77, 61] : [107, 125, 113]);
 
-            // Masywny korpus główny Cytadeli Omega + górna iglica dowodzenia
-            enqueueBossOctaModule(FW, 0, 0, 8, 88, 48, 62, hullCol, [255, 145, 20], bossArmorOpts, zone, doReflect);
-            enqueueBossOctaModule(FW, 0, 48, 14, 42, 34, 36, crownCol, [255, 215, 80], bossArmorOpts, zone, false);
-            // Centralny Reaktor Omega
-            enqueueBossOctaModule(FW, 0, -4, -44, 38, 34, 26, coreCol, shieldsUp ? [255, 90, 50] : [210, 255, 230], bossCoreOpts, zone, false);
+            enqueueBossOctaModule(FW, 0, 34, 0, 165, 13, 18, beamCol, [126, 116, 95], bossArmorOpts, zone, doReflect);
+            for (let k = 0; k < 3; k++) {
+                const x = (k - 1) * 84;
+                const impulse = Math.sin(boss.rot * 0.82 - k * 0.72);
+                const y = -8 + impulse * 14;
+                pushFlatFace([
+                    FW(x - 1.4, 22, 2), FW(x + 1.4, 22, 2),
+                    FW(x + 1.4, y + 16, 2), FW(x - 1.4, y + 16, 2)
+                ], 'rgba(116, 108, 91, 0.7)', '', 0, -2, true);
+                enqueueBossOctaModule(FW, x, y, -2, 17, 20, 17, weightCol, [137, 126, 103], bossArmorOpts, zone, false);
+            }
+            enqueueBossOctaModule(FW, 0, -2, -34, 31, 26, 17, coreCol, [146, 157, 141], bossCoreOpts, zone, false);
 
-            // Ramiona nośne i 2 Zewnętrzne Generatory Pancerza (na x = -145 oraz x = +145)
             const wings = [
                 { side: -1, hp: boss.leftWingHp, flash: boss.leftFlash },
                 { side:  1, hp: boss.rightWingHp, flash: boss.rightFlash }
@@ -6911,35 +6935,16 @@
                 const wg = wings[w];
                 if (wg.hp <= 0) continue;
                 const wx = wg.side * 145;
-                const wCol = wg.flash > 0.1 ? flashWhite : [0, 205, 105];
-                const armCol = [44, 14, 20];
-
-                // Pancerny mostek łączący skrzydło z cytadelą
-                enqueueBossOctaModule(FW, wg.side * 96, 4, 8, 36, 16, 24, armCol, [255, 120, 30], bossArmorOpts, zone, false);
-                // Wrażliwy szmaragdowy Generator Skrzydłowy (cel w Fazie 1!)
-                enqueueBossOctaModule(FW, wx, 0, -6, 44, 42, 42, wCol, [195, 255, 225], bossCoreOpts, zone, doReflect);
-
-                // Wiązka zasilająca biegnąca z generatora do tarczy centralnej
+                const wCol = wg.flash > 0.1 ? flashWhite : [91, 105, 94];
+                const armX = wg.side * 112;
+                enqueueBossOctaModule(FW, armX, 20, 1, 34, 8, 12, beamCol, [119, 111, 94], bossArmorOpts, zone, false);
+                enqueueBossOctaModule(FW, wx, 0, -6, 31, 28, 24, wCol, [151, 158, 136], bossCoreOpts, zone, doReflect);
                 pushFlatFace([
-                    FW(wx - wg.side * 30, 2, -26),
-                    FW(wg.side * 42, 4, -48),
-                    FW(wg.side * 42, -6, -48),
-                    FW(wx - wg.side * 30, -6, -26)
-                ], 'rgba(255, 90, 30, 0.78)', '#ffcc00', 1.0, -4, true);
-            }
-
-            // Półprzezroczysta czerwona tarcza heksagonalna chroniąca Rdzeń Omega w Fazie 1
-            if (shieldsUp) {
-                const shR = 64;
-                for (let k = 0; k < 6; k++) {
-                    const a0 = boss.rot * 0.8 + (k / 6) * Math.PI * 2;
-                    const a1 = boss.rot * 0.8 + ((k + 1) / 6) * Math.PI * 2;
-                    pushFlatFace([
-                        FW(0, -4, -66),
-                        FW(Math.cos(a0) * shR, -4 + Math.sin(a0) * shR, -62),
-                        FW(Math.cos(a1) * shR, -4 + Math.sin(a1) * shR, -62)
-                    ], 'rgba(255, 45, 30, 0.34)', 'rgba(255, 180, 90, 0.85)', 1.1, -8, true);
-                }
+                    FW(armX + wg.side * 20, 21, -2),
+                    FW(wx - wg.side * 24, 5, -2),
+                    FW(wx - wg.side * 24, -2, -2),
+                    FW(armX + wg.side * 20, 14, -2)
+                ], 'rgba(119, 111, 94, 0.46)', '', 0, -4, true);
             }
         }
 
