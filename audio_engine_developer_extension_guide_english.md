@@ -9,8 +9,20 @@ The audio engine runs on the browser's dedicated real-time Web Audio thread usin
 To maintain a locked **60 FPS** without audio crackling or garbage-collection spikes, audio nodes are shared:
 
 * **Shared Buses:** Oscillators and noise buffers route into a shared master lowpass filter (`this.musicFilter`, `BiquadFilterNode`) or directly into the summing bus.
+* **Music Level:** `audio.musicVolume` (default `0.42`) controls `this._musicVolumeGain` immediately before the limiter. Dry music, preset kick/sub/chords, hats, and delay return share this gain, preserving their relative balance; SFX routed through the music filter receive makeup gain, while direct SFX and snare fills remain unaffected. Set `audio.musicVolume = 0.5` to raise it smoothly.
 * **Master Limiter (`DynamicsCompressorNode`):** Inserted immediately before `this.masterGain` (`threshold: -14dB, ratio: 12:1`) to prevent clipping when all musical layers, Boss explosions, and plasma volleys fire simultaneously.
 * **Shared Pitch-Bend (`ConstantSourceNode`):** Rather than automating dozens of individual oscillators every frame, a single `detuneSource` connects to the `.detune` input of active melodic voices—driving smooth pitch-bends during sharp turns and the **DJ Tape-Stop** effect on collisions.
+
+### Preset Library & Runtime Switching
+
+`index.html` loads `audio-presets.js` immediately before `audio.js`. The data-only library exposes `window.GameAudioPresets`; register presets in `SECTOR_PRESETS` by zero-based sector index (`0` = Sector 1). `getPreset(zoneIndex)` returns that slot's preset or a normalized default when the slot is empty, and `setZone()` selects exclusively by index.
+
+* `audio.setPreset(preset)` normalizes and activates a preset without resetting the sequencer step or `quarterBeat`.
+* `audio.setZone(zoneIndex, cycle)` selects the registered preset for that sector; `syncDynamics()` invokes it automatically when the game sector or NG+ cycle changes.
+* Supported `synthEngine` values are `dub_stab`, `fm_rhodes`, `warm_pad`, `acid_pluck`, and `glass_organ`. `subWave`, 16-step kick/sub/chord patterns, end-of-loop semitone/skip variations, and `automation` are synthesized procedurally.
+* Preset chord voices play only on `chordPattern` steps. First/last active hits determine `chordAltSemitone`, `chordLastSemitone`, `chordAltQuiet`, and alternating-loop `chordAltDecay`; the selected synth engine controls oscillator, filter, envelope, and saturation character. Kick/sub patterns use the lab's pitch/envelope behavior, while `kickLevel`, `subLevel`, and `hatDensity` control their respective layers. Chords pass through a preset-specific drive stage and the filtered delay bus; automation follows fractional sequencer time using the lab's `shape * range` mapping.
+* Gameplay overlays are quieter and use unoccupied preset steps where possible.
+* `getShapeValue()` and `getEffectiveParam()` evaluate preset automation for chord cutoff/resonance, delay mix/feedback, and timbre. Delay feedback is bounded to keep the shared bus stable.
 
 ### Interactive Music Mechanics
 
@@ -27,6 +39,8 @@ To maintain a locked **60 FPS** without audio crackling or garbage-collection sp
    * **Boss Combat Phases:** Destroying Boss wing generators adds an urgent alarm arpeggiator; exposing the core switches drums to *Double-Time*.
    * **Critical Shields (`shields === 1`):** Scale shifts to the dark **Locrian mode** and the kick switches to a heartbeat pulse.
    * **Collision (`triggerTapeStop()`):** `0.38s` downward pitch and tempo tape-stop sweep.
+   * **Preset Reactions:** Shield count scales preset hats, sub and chord layers while keeping upgrade overlays; obstacle contacts add a short filter/delay pulse; boss approach smoothly raises filter/delay tension; NG+ transposes preset roots by semitones within a bounded register.
+   * **Preset-Tuned SFX:** Tonal gameplay cues use the active root and safe scale intervals (tonic, third, fifth, octave), including the NG+ transpose. When a preset is active, short tones pass through a restrained low-pass filter shaped by its cutoff/resonance; existing noise impacts retain their dedicated filtered envelopes.
 
 ---
 

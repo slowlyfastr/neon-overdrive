@@ -21,13 +21,14 @@ Any future code changes or feature additions **must** adhere to these architectu
 
 ## 2. File Structure & Responsibilities
 
-All 5 core runtime files reside in the root directory alongside these Markdown specs:
+Runtime files reside in the root directory alongside these Markdown specs:
 
 | File | Approx. Size | Role & Contents |
 | :--- | :--- | :--- |
-| `index.html` | ~15 KB | DOM skeleton: game Canvas, HUD (score, credits `₵`, shields, plasma energy, turbo, EMP `[Q]`), 3D Hangar, Inter-Level Armory (Shop), Pause menu, Game Over screen (Ranks + TOP 5). Loads scripts in strict order: `audio.js` → `models.js` → `game.js`. |
+| `index.html` | ~15 KB | DOM skeleton: game Canvas, HUD (score, credits `₵`, shields, plasma energy, turbo, EMP `[Q]`), 3D Hangar, Inter-Level Armory (Shop), Pause menu, Game Over screen (Ranks + TOP 5). Loads classic scripts in strict order: `audio-presets.js` → `audio.js` → `models.js` → `game-config.js` → `game-state.js` → `game.js` → `game-debug.js`. |
 | `style.css` | ~32 KB | Neon UI styling (CSS Variables), mobile touch controls responsiveness, 5×2 Armory grid layout, HUD animations. |
-| `audio.js` | ~86 KB | `SynthwaveAudio` class — Web Audio API engine, 16-step sequencer, procedural SFX generator, and reactive music layers. |
+| `audio-presets.js` | — | Procedural, data-only sector presets and shared defaults in `window.GameAudioPresets`; no external assets or modules. |
+| `audio.js` | ~86 KB | `SynthwaveAudio` class — Web Audio API engine, 16-step sequencer, procedural SFX generator, reactive music layers, and preset-driven synthesis. |
 | `models.js` | ~18 KB | `SHIPS` configuration (`INTERCEPTOR`, `PHANTOM`, `TITAN`) and 3D polygon mesh builders for each fighter. |
 | `game.js` | ~371 KB | Main `requestAnimationFrame` loop, state machine (`state.mode`), 3D projection renderer, track physics, `ZONES` definitions, Boss AI, Armory (`SHOP_ITEMS`), and wave director. |
 
