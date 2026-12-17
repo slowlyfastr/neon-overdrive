@@ -53,6 +53,42 @@
         return zone.kind || '';
     }
 
+    const TRACK_STYLE_BY_KIND = {
+        OUTRUN_SUNSET: 'LONGITUDINAL',
+        EMERALD_MATRIX: 'LONGITUDINAL',
+        POLICE_LOCKDOWN: 'LONGITUDINAL',
+        CYBER_METROPOLIS: 'DASHED',
+        CRIMSON_CORE: 'DASHED',
+        SOLAR_FLARE: 'SPARSE_MIST',
+        QUANTUM_GRID: 'MINIMAL_RAILS',
+        ASTRAL_VOID: 'MINIMAL_RAILS'
+    };
+    const TRACK_STYLE_BY_INDEX = [
+        'LONGITUDINAL', 'DASHED', 'DASHED', 'SPARSE_MIST',
+        'LONGITUDINAL', 'MINIMAL_RAILS', 'LONGITUDINAL', 'MINIMAL_RAILS'
+    ];
+    const SHOULDER_RELIEF_BY_KIND = {
+        SOLAR_FLARE: 'FLAT_LOW',
+        QUANTUM_GRID: 'FLAT_LOW',
+        ASTRAL_VOID: 'FLAT_LOW',
+        OUTRUN_SUNSET: 'MEDIUM_WAVE',
+        CRIMSON_CORE: 'MEDIUM_WAVE',
+        CYBER_METROPOLIS: 'HIGH_PEAKS',
+        EMERALD_MATRIX: 'HIGH_PEAKS',
+        POLICE_LOCKDOWN: 'HIGH_PEAKS'
+    };
+    const SHOULDER_RELIEF_BY_INDEX = [
+        'MEDIUM_WAVE', 'HIGH_PEAKS', 'MEDIUM_WAVE', 'FLAT_LOW',
+        'HIGH_PEAKS', 'FLAT_LOW', 'HIGH_PEAKS', 'FLAT_LOW'
+    ];
+
+    function getZoneVisualStyle(zone, styleByKind, styleByIndex) {
+        const kind = zone && zone.kind;
+        if (kind && styleByKind[kind]) return styleByKind[kind];
+        const index = clamp(state.zoneIndex || 0, 0, styleByIndex.length - 1);
+        return styleByIndex[index] || '';
+    }
+
     function isSolarOrCrimsonSector(idx) {
         const kind = getZoneKind(idx);
         return kind === 'SOLAR_FLARE' || kind === 'CRIMSON_CORE';
@@ -926,7 +962,7 @@
        ==================================================================== */
     const MNT_OFFSETS = [0, 165, 430, 940];
 
-    function getMountainHeight(side, colIdx, rowIdx) {
+    function getMountainHeight(side, colIdx, rowIdx, relief, reliefWeight) {
         if (colIdx === 0) return 0;
         const profile = [0, 95, 255, 375][colIdx] || 160;
         const seed = rowIdx * 0.52 + side * 3.7 + colIdx * 1.91;
@@ -968,7 +1004,18 @@
             h = h * (1 - state.voidBlend) + voidH * state.voidBlend;
         }
 
-        return h;
+        const naturalHeight = h;
+        if (relief === 'FLAT_LOW') {
+            h = Math.min(34, h * 0.05 + 6);
+        } else if (relief === 'MEDIUM_WAVE') {
+            h = h * 0.48 + [0, 18, 35, 50][colIdx];
+        } else if (relief === 'HIGH_PEAKS') {
+            const peakPulse = 0.76 + (Math.sin(rowIdx * 0.74 + side * 2.1 + colIdx * 1.6) + 1) * 0.22;
+            const peakBase = [0, 110, 230, 340][colIdx] || 180;
+            h = Math.min(520, Math.max(h * 1.08, peakBase * peakPulse));
+        }
+
+        return naturalHeight + (h - naturalHeight) * reliefWeight;
     }
 
     // Zorientowany na zewnątrz 20-ścian foremny (Icosahedron) dla kryształów i reaktorów plazmowych
@@ -5797,6 +5844,7 @@
 
     function enqueueCurvedHighwayDeck3D(zone) {
         const baseRow = Math.floor(state.worldZ / SEGMENT_LEN);
+        const trackStyle = getZoneVisualStyle(zone, TRACK_STYLE_BY_KIND, TRACK_STYLE_BY_INDEX);
         const dr = zone.roadDeckRgb[0], dg = zone.roadDeckRgb[1], db = zone.roadDeckRgb[2];
         const sr = zone.sunLightRgb[0], sg = zone.sunLightRgb[1], sb = zone.sunLightRgb[2];
         const fr = zone.fogRgb[0], fg = zone.fogRgb[1], fb = zone.fogRgb[2];
@@ -5827,8 +5875,15 @@
                 const xA = DECK_SPLITS[k];
                 const xB = DECK_SPLITS[k + 1];
                 const laneCenter = (xA + xB) * 0.5;
-                const centerSheen = (k === 2 ? 0.10 : (k === 1 || k === 3 ? 0.05 : 0.015)) * (1 - fog);
-                const tilePattern = (((rowIdx + k) & 1) === 0) ? 1.07 : 0.94;
+                const sheenScale = trackStyle === 'SPARSE_MIST' ? 0.45 : (trackStyle === 'MINIMAL_RAILS' ? 0.6 : 1);
+                const centerSheen = (k === 2 ? 0.10 : (k === 1 || k === 3 ? 0.05 : 0.015)) * (1 - fog) * sheenScale;
+                const tilePattern = trackStyle === 'LONGITUDINAL'
+                    ? 1 + (k === 2 ? 0.045 : ((k === 1 || k === 3) ? 0.018 : 0))
+                    : (trackStyle === 'DASHED'
+                        ? (isEvenRow ? 1.012 : 0.99)
+                        : (trackStyle === 'SPARSE_MIST'
+                            ? 1 + (k === 2 ? 0.012 : 0)
+                            : 1 + (k === 2 ? 0.018 : 0)));
 
                 const q0 = [frNear.x + frNear.rx * xA, frNear.y, frNear.z + frNear.rz * xA];
                 const q1 = [frNear.x + frNear.rx * xB, frNear.y, frNear.z + frNear.rz * xB];
@@ -5880,48 +5935,65 @@
                 const kickP = state.kickPulse;
                 const snareP = state.snarePulse;
 
-                // Poprzeczna neonowa spoina segmentu (rozbłyskuje mocniej na werblu)
-                const seamHalf = 2.0 + snareP * 0.9;
-                const sFL = frameToWorld(frFar, -ROAD_HALF_WIDTH, 0.25, -seamHalf);
-                const sFR = frameToWorld(frFar,  ROAD_HALF_WIDTH, 0.25, -seamHalf);
-                const sBR = frameToWorld(frFar,  ROAD_HALF_WIDTH, 0.25,  seamHalf);
-                const sBL = frameToWorld(frFar, -ROAD_HALF_WIDTH, 0.25,  seamHalf);
-                pushFlatFace([sFL, sFR, sBR, sBL], `rgba(${gr},${gg},${gb},${(vis * (0.18 + snareP * 0.24)).toFixed(3)})`, '', 0, 49, true, true);
-
-                // Krawężniki szosy zsynchronizowane ze stopą (parzyste segmenty) i werblem (nieparzyste segmenty)!
-                let kerbCol;
-                if (isEvenRow) {
-                    const kr = (kickP * 195) | 0;
-                    const kb = 255;
-                    const ka = clamp((0.68 + kickP * 0.32) * vis, 0, 1);
-                    kerbCol = `rgba(${kr},248,${kb},${ka.toFixed(3)})`;
-                } else {
-                    const nr = clamp((gr + snareP * (255 - gr)) | 0, 0, 255);
-                    const ng = clamp((gg + snareP * (245 - gg)) | 0, 0, 255);
-                    const nb = clamp((gb + snareP * (255 - gb)) | 0, 0, 255);
-                    const na = clamp((0.64 + snareP * 0.36) * vis, 0, 1);
-                    kerbCol = `rgba(${nr},${ng},${nb},${na.toFixed(3)})`;
-                }
-                const kerbExpand = (isEvenRow ? kickP * 7.5 : snareP * 6.5);
-                for (const side of [-1, 1]) {
-                    const railIn = side * (ROAD_HALF_WIDTH - 10);
-                    const railOut = side * (ROAD_HALF_WIDTH + 6 + kerbExpand);
-                    const r0 = [frNear.x + frNear.rx * railIn,  frNear.y + 0.4, frNear.z + frNear.rz * railIn];
-                    const r1 = [frNear.x + frNear.rx * railOut, frNear.y + 0.4, frNear.z + frNear.rz * railOut];
-                    const r2 = [frFar.x  + frFar.rx  * railOut, frFar.y  + 0.4, frFar.z  + frFar.rz  * railOut];
-                    const r3 = [frFar.x  + frFar.rx  * railIn,  frFar.y  + 0.4, frFar.z  + frFar.rz  * railIn];
-                    pushFlatFace([r0, r1, r2, r3], kerbCol, '', 0, 48, true, true);
+                const drawCrossMarker = (trackStyle === 'DASHED' && isEvenRow) ||
+                    (trackStyle === 'SPARSE_MIST' && rowIdx % 5 === 0);
+                if (drawCrossMarker) {
+                    const seamAlpha = trackStyle === 'DASHED' ? 0.14 : 0.055;
+                    const seamHalf = trackStyle === 'DASHED' ? 1.6 : 1.0;
+                    const sFL = frameToWorld(frFar, -ROAD_HALF_WIDTH, 0.25, -seamHalf);
+                    const sFR = frameToWorld(frFar,  ROAD_HALF_WIDTH, 0.25, -seamHalf);
+                    const sBR = frameToWorld(frFar,  ROAD_HALF_WIDTH, 0.25,  seamHalf);
+                    const sBL = frameToWorld(frFar, -ROAD_HALF_WIDTH, 0.25,  seamHalf);
+                    pushFlatFace([sFL, sFR, sBR, sBL], `rgba(${gr},${gg},${gb},${(vis * seamAlpha).toFixed(3)})`, '', 0, 49, true, true);
                 }
 
-                // Przerywane linie podziału 5 pasów ruchu
-                if (isEvenRow) {
-                    const lineCol = `rgba(${gr},${gg},${gb},${(0.62 * vis).toFixed(3)})`;
+                const drawEdge = trackStyle !== 'DASHED' && trackStyle !== 'SPARSE_MIST'
+                    ? true
+                    : (trackStyle === 'DASHED' ? isEvenRow : rowIdx % 5 === 0);
+                if (drawEdge) {
+                    let kerbCol;
+                    let kerbExpand = 0;
+                    if (trackStyle === 'LONGITUDINAL') {
+                        const alpha = clamp((0.34 + kickP * 0.12) * vis, 0, 1);
+                        kerbCol = `rgba(${gr},${gg},${gb},${alpha.toFixed(3)})`;
+                    } else if (trackStyle === 'DASHED') {
+                        const kr = (kickP * 195) | 0;
+                        const nr = clamp((gr + snareP * (255 - gr)) | 0, 0, 255);
+                        const ng = clamp((gg + snareP * (245 - gg)) | 0, 0, 255);
+                        const nb = clamp((gb + snareP * (255 - gb)) | 0, 0, 255);
+                        kerbCol = isEvenRow
+                            ? `rgba(${kr},248,255,${clamp((0.62 + kickP * 0.3) * vis, 0, 1).toFixed(3)})`
+                            : `rgba(${nr},${ng},${nb},${clamp((0.58 + snareP * 0.3) * vis, 0, 1).toFixed(3)})`;
+                        kerbExpand = kickP * 4.5;
+                    } else if (trackStyle === 'SPARSE_MIST') {
+                        kerbCol = `rgba(${gr},${gg},${gb},${(0.20 * vis).toFixed(3)})`;
+                    } else {
+                        kerbCol = `rgba(${gr},${gg},${gb},${(0.34 * vis).toFixed(3)})`;
+                    }
+                    for (const side of [-1, 1]) {
+                        const railIn = side * (ROAD_HALF_WIDTH - 10);
+                        const railOut = side * (ROAD_HALF_WIDTH + 6 + kerbExpand);
+                        const r0 = [frNear.x + frNear.rx * railIn,  frNear.y + 0.4, frNear.z + frNear.rz * railIn];
+                        const r1 = [frNear.x + frNear.rx * railOut, frNear.y + 0.4, frNear.z + frNear.rz * railOut];
+                        const r2 = [frFar.x  + frFar.rx  * railOut, frFar.y  + 0.4, frFar.z  + frFar.rz  * railOut];
+                        const r3 = [frFar.x  + frFar.rx  * railIn,  frFar.y  + 0.4, frFar.z  + frFar.rz  * railIn];
+                        pushFlatFace([r0, r1, r2, r3], kerbCol, '', 0, 48, true, true);
+                    }
+                }
+
+                const drawLaneMarks = trackStyle === 'LONGITUDINAL' ||
+                    (trackStyle === 'DASHED' && isEvenRow) ||
+                    (trackStyle === 'SPARSE_MIST' && rowIdx % 5 === 0);
+                if (drawLaneMarks) {
+                    const lineAlpha = trackStyle === 'LONGITUDINAL' ? 0.48 : (trackStyle === 'DASHED' ? 0.54 : 0.16);
+                    const lineCol = `rgba(${gr},${gg},${gb},${(lineAlpha * vis).toFixed(3)})`;
+                    const halfWidth = trackStyle === 'SPARSE_MIST' ? 1.6 : 2.6;
                     for (let d = 0; d < LANE_DIVIDERS.length; d++) {
                         const lx = LANE_DIVIDERS[d];
-                        const l0 = [frNear.x + frNear.rx * (lx - 2.6), frNear.y + 0.35, frNear.z + frNear.rz * (lx - 2.6)];
-                        const l1 = [frNear.x + frNear.rx * (lx + 2.6), frNear.y + 0.35, frNear.z + frNear.rz * (lx + 2.6)];
-                        const l2 = [frFar.x  + frFar.rx  * (lx + 2.6), frFar.y  + 0.35, frFar.z  + frFar.rz  * (lx + 2.6)];
-                        const l3 = [frFar.x  + frFar.rx  * (lx - 2.6), frFar.y  + 0.35, frFar.z  + frFar.rz  * (lx - 2.6)];
+                        const l0 = [frNear.x + frNear.rx * (lx - halfWidth), frNear.y + 0.35, frNear.z + frNear.rz * (lx - halfWidth)];
+                        const l1 = [frNear.x + frNear.rx * (lx + halfWidth), frNear.y + 0.35, frNear.z + frNear.rz * (lx + halfWidth)];
+                        const l2 = [frFar.x  + frFar.rx  * (lx + halfWidth), frFar.y  + 0.35, frFar.z  + frFar.rz  * (lx + halfWidth)];
+                        const l3 = [frFar.x  + frFar.rx  * (lx - halfWidth), frFar.y  + 0.35, frFar.z  + frFar.rz  * (lx - halfWidth)];
                         pushFlatFace([l0, l1, l2, l3], lineCol, '', 0, 48, true);
                     }
                 } else if (state.metroBlend > 0.25 && (rowIdx % 4 === 1)) {
@@ -6045,6 +6117,7 @@
     function enqueueShadedMountains3D(zone) {
         const baseRow = Math.floor(state.worldZ / SEGMENT_LEN);
         const cols = MNT_OFFSETS.length;
+        const reliefStyle = getZoneVisualStyle(zone, SHOULDER_RELIEF_BY_KIND, SHOULDER_RELIEF_BY_INDEX);
         const baseCol = zone.terrainBaseRgb;
         const edgeCol = zone.mountainEdgeRgb;
         // Drugi odcień warstwowy do proceduralnego "teksturowania" zboczy, fasad wieżowców i żył magmowych!
@@ -6066,6 +6139,7 @@
 
             const distMid = ((absZ1 + absZ2) * 0.5) - camera.z;
             if (distMid > FAR_Z + 140) continue;
+            const reliefWeight = 1 - clamp(distMid / (FAR_Z * 0.55), 0, 1);
 
             getRoadFrame(absZ1, frNear);
             getRoadFrame(absZ2, frFar);
@@ -6075,10 +6149,10 @@
                     const xIn = side * (ROAD_HALF_WIDTH + MNT_OFFSETS[c]);
                     const xOut = side * (ROAD_HALF_WIDTH + MNT_OFFSETS[c + 1]);
 
-                    const h00 = getMountainHeight(side, c, rowIdx);
-                    const h10 = getMountainHeight(side, c + 1, rowIdx);
-                    const h01 = getMountainHeight(side, c, rowIdx + 1);
-                    const h11 = getMountainHeight(side, c + 1, rowIdx + 1);
+                    const h00 = getMountainHeight(side, c, rowIdx, reliefStyle, reliefWeight);
+                    const h10 = getMountainHeight(side, c + 1, rowIdx, reliefStyle, reliefWeight);
+                    const h01 = getMountainHeight(side, c, rowIdx + 1, reliefStyle, reliefWeight);
+                    const h11 = getMountainHeight(side, c + 1, rowIdx + 1, reliefStyle, reliefWeight);
 
                     const p00 = frameToWorld(frNear, xIn,  h00, 0);
                     const p10 = frameToWorld(frNear, xOut, h10, 0);
