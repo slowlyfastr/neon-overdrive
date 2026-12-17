@@ -1,192 +1,47 @@
 (function() {
     'use strict';
 
-/* ====================================================================
-       2. KONFIGURACJA 8 SEKTORÓW + ROTACJA WARIACJI (CYKLI)
-       ==================================================================== */
-    // bossTier stays tied to each sector's existing Boss variant, independent of campaign slot.
-    const ZONES = [
-        {
-            kind: 'OUTRUN_SUNSET',
-            name: 'STREFA 1: OUTRUN SUNSET',
-            length: 2500,
-            bossTier: 1,
-            skyTopRgb: [6, 1, 18],
-            skyMidRgb: [31, 6, 56],
-            skyHorizonRgb: [255, 0, 127],
-            fogRgb: [28, 6, 52],
-            sunLightRgb: [255, 95, 155],
-            specRgb: [255, 230, 150],
-            ambientRgb: [26, 10, 56],
-            bounceRgb: [0, 210, 255],
-            terrainBaseRgb: [46, 14, 86],
-            roadDeckRgb: [16, 5, 34],
-            gridRgb: [255, 0, 160],
-            mountainEdgeRgb: [195, 45, 255],
-            sunTopRgb: [255, 243, 82],
-            sunBottomRgb: [255, 0, 106],
-            obstacleRgb: [235, 24, 85]
-        },
-        {
-            kind: 'CYBER_METROPOLIS',
-            name: 'STREFA 2: CYBER METROPOLIS',
-            length: 3100,
-            bossTier: 2,
-            skyTopRgb: [2, 3, 14],
-            skyMidRgb: [10, 10, 42],
-            skyHorizonRgb: [132, 42, 255],
-            fogRgb: [9, 10, 34],
-            sunLightRgb: [110, 195, 255],
-            specRgb: [220, 245, 255],
-            ambientRgb: [16, 16, 54],
-            bounceRgb: [148, 55, 255],
-            terrainBaseRgb: [12, 18, 48],
-            roadDeckRgb: [6, 8, 22],
-            gridRgb: [0, 215, 255],
-            mountainEdgeRgb: [145, 80, 255],
-            sunTopRgb: [0, 238, 255],
-            sunBottomRgb: [124, 24, 255],
-            obstacleRgb: [255, 50, 135]
-        },
-        {
-            kind: 'CRIMSON_CORE',
-            name: 'STREFA 3: CRIMSON CORE',
-            length: 3600, // Poziom 3: Wulkaniczne iglice bazaltowe, Cyber-Metal i Pancernik OMEGA-III
-            bossTier: 4,
-            skyTopRgb: [14, 2, 4],
-            skyMidRgb: [56, 8, 12],
-            skyHorizonRgb: [255, 68, 20],
-            fogRgb: [38, 6, 10],
-            sunLightRgb: [255, 165, 55],
-            specRgb: [255, 240, 175],
-            ambientRgb: [42, 10, 14],
-            bounceRgb: [255, 145, 0],
-            terrainBaseRgb: [48, 10, 16],
-            roadDeckRgb: [18, 5, 7],
-            gridRgb: [255, 136, 0],
-            mountainEdgeRgb: [255, 70, 30],
-            sunTopRgb: [255, 238, 120],
-            sunBottomRgb: [255, 18, 0],
-            obstacleRgb: [255, 140, 20]
-        },
-        // SOLAR FLARE — reskin CRIMSON CORE, stały Slot 4 w kampanii 8 sektorów.
-        {
-            kind: 'SOLAR_FLARE',
-            name: 'SOLAR FLARE',
-            length: 2800,
-            bossTier: 3,
-            skyTopRgb: [18, 8, 2],
-            skyMidRgb: [72, 36, 8],
-            skyHorizonRgb: [255, 170, 45],
-            fogRgb: [62, 34, 12],
-            sunLightRgb: [255, 196, 72],
-            specRgb: [255, 238, 170],
-            ambientRgb: [48, 24, 8],
-            bounceRgb: [255, 145, 25],
-            terrainBaseRgb: [74, 42, 14],
-            roadDeckRgb: [24, 12, 5],
-            gridRgb: [255, 188, 56],
-            mountainEdgeRgb: [255, 126, 20],
-            sunTopRgb: [255, 236, 130],
-            sunBottomRgb: [255, 120, 15],
-            obstacleRgb: [255, 168, 28]
-        },
-        {
-            kind: 'EMERALD_MATRIX',
-            name: 'STREFA 5: EMERALD MATRIX',
-            length: 4000, // Poziom 4: Cyfrowa Matryca Kodu, tarasy danych, Acid Synthwave i Boss VIPER-IV
-            bossTier: 5,
-            skyTopRgb: [1, 10, 8],
-            skyMidRgb: [4, 32, 24],
-            skyHorizonRgb: [0, 215, 130],
-            fogRgb: [3, 24, 18],
-            sunLightRgb: [110, 255, 185],
-            specRgb: [215, 255, 235],
-            ambientRgb: [8, 34, 26],
-            bounceRgb: [0, 245, 155],
-            terrainBaseRgb: [8, 36, 28],
-            roadDeckRgb: [4, 14, 12],
-            gridRgb: [0, 240, 145],
-            mountainEdgeRgb: [40, 255, 170],
-            sunTopRgb: [175, 255, 210],
-            sunBottomRgb: [0, 155, 95],
-            obstacleRgb: [255, 75, 45]
-        },
-        {
-            kind: 'QUANTUM_GRID',
-            name: 'QUANTUM GRID',
-            length: 4200,
-            bossTier: 7,
-            skyTopRgb: [3, 4, 18],
-            skyMidRgb: [12, 10, 58],
-            skyHorizonRgb: [142, 72, 255],
-            fogRgb: [8, 7, 38],
-            sunLightRgb: [170, 205, 255],
-            specRgb: [235, 225, 255],
-            ambientRgb: [18, 14, 72],
-            bounceRgb: [90, 230, 255],
-            terrainBaseRgb: [16, 12, 64],
-            roadDeckRgb: [7, 5, 28],
-            gridRgb: [126, 92, 255],
-            mountainEdgeRgb: [185, 105, 255],
-            sunTopRgb: [225, 210, 255],
-            sunBottomRgb: [88, 48, 210],
-            obstacleRgb: [160, 90, 255]
-        },
-        {
-            kind: 'POLICE_LOCKDOWN',
-            name: 'POLICE LOCKDOWN',
-            length: 4300,
-            bossTier: 0,
-            skyTopRgb: [2, 8, 24],
-            skyMidRgb: [9, 18, 45],
-            skyHorizonRgb: [72, 105, 155],
-            fogRgb: [8, 16, 32],
-            sunLightRgb: [105, 190, 255],
-            specRgb: [220, 238, 255],
-            ambientRgb: [12, 24, 48],
-            bounceRgb: [70, 170, 255],
-            terrainBaseRgb: [18, 26, 38],
-            roadDeckRgb: [6, 10, 18],
-            gridRgb: [70, 180, 255],
-            mountainEdgeRgb: [95, 120, 150],
-            sunTopRgb: [235, 245, 255],
-            sunBottomRgb: [40, 110, 180],
-            obstacleRgb: [255, 70, 45]
-        },
-        {
-            kind: 'ASTRAL_VOID',
-            name: 'STREFA 8: ASTRAL VOID',
-            length: 4500, // Finał cyklu: Horyzont Osobliwości i Boss CHRONOS PRIME
-            bossTier: 6,
-            skyTopRgb: [3, 2, 14],
-            skyMidRgb: [18, 8, 50],
-            skyHorizonRgb: [255, 195, 55],
-            fogRgb: [14, 7, 36],
-            sunLightRgb: [255, 220, 140],
-            specRgb: [255, 250, 220],
-            ambientRgb: [22, 14, 58],
-            bounceRgb: [120, 215, 255],
-            terrainBaseRgb: [24, 14, 58],
-            roadDeckRgb: [9, 5, 24],
-            gridRgb: [255, 205, 65],
-            mountainEdgeRgb: [130, 225, 255],
-            sunTopRgb: [255, 248, 190],
-            sunBottomRgb: [148, 55, 255],
-            obstacleRgb: [255, 95, 55]
-        }
-    ];
-
-    const SECTOR_MECHANIC_TAGS = [
-        'DRONY SKARBCOWE (KONWOJE ZŁOTA)',
-        'BARIERY LASEROWE & SKANERY POLICYJNE',
-        'REAKCJE ŁAŃCUCHOWE & RYTMICZNE GEJZERY',
-        'REAKTORY ŁAŃCUCHOWE & GEJZERY SŁONECZNE',
-        'BRAMY PRZENIKANIA FAZOWEGO & BLOKI GLITCH',
-        'BRAMY FAZOWE & BLOKI KWANTOWE',
-        'SKANERY POLICYJNE & STREFY PRZEGRZANIA',
-        'STUDNIE GRAWITACYJNE & METEORYTY ASTRALNE',
-    ];
+    const app = window.GameApp;
+    const {
+        ZONES,
+        SECTOR_MECHANIC_TAGS,
+        ZONE_RGB_KEYS,
+        SHOP_ITEMS,
+        NEAR_Z,
+        FAR_Z,
+        ROAD_HALF_WIDTH,
+        MOUNTAIN_SEGMENTS,
+        SEGMENT_LEN,
+        SHIP_REL_Z,
+        CAM_BACK_DIST,
+        CAM_LOOK_DIST,
+        MAX_FRAME_LIGHTS
+    } = app.config;
+    const {
+        activeZone,
+        camera,
+        hangar,
+        upgrades,
+        state,
+        boss,
+        player,
+        input,
+        stars,
+        entities,
+        particles3D,
+        debris3D,
+        floatingTexts,
+        projectiles3D,
+        shockwaves3D,
+        lightnings3D,
+        transientLights3D,
+        frameLights,
+        leftWingTrail,
+        rightWingTrail,
+        extraWingTrailA,
+        extraWingTrailB,
+        allWingTrails
+    } = app.state;
 
     function getSectorMechanicTag(idx) {
         return SECTOR_MECHANIC_TAGS[(idx || 0) % SECTOR_MECHANIC_TAGS.length];
@@ -209,13 +64,6 @@
                kind === 'ASTRAL_METEOR';
     }
 
-    const ZONE_RGB_KEYS = [
-        'skyTopRgb', 'skyMidRgb', 'skyHorizonRgb', 'fogRgb',
-        'sunLightRgb', 'specRgb', 'ambientRgb', 'bounceRgb',
-        'terrainBaseRgb', 'roadDeckRgb', 'gridRgb', 'mountainEdgeRgb',
-        'sunTopRgb', 'sunBottomRgb', 'obstacleRgb'
-    ];
-
     // W kolejnych cyklach (CYKL 2, 3...) delikatnie rotujemy składowe RGB palety, tworząc świeże wariacje poziomów!
     function shiftRgbForCycle(rgb, cycle) {
         const c = ((cycle || 1) - 1) % 3;
@@ -234,7 +82,6 @@
         ];
     }
 
-    const activeZone = { name: ZONES[0].name };
     function snapActiveZone(idx, cycle) {
         const src = ZONES[idx % ZONES.length];
         activeZone.name = src.name;
@@ -475,16 +322,6 @@
     /* ====================================================================
        4. GEOMETRIA KRZYWIZNY TRASY 3D (ZAKRĘTY, WZNIESIENIA I RAMKA STYCZNA)
        ==================================================================== */
-    const NEAR_Z = 24;
-    const FAR_Z = 2550;
-    const ROAD_HALF_WIDTH = 520;
-    // Zoptymalizowana liczba segmentów pod stałe 60 FPS (zamiast ciężkich efektów cząsteczkowych - proceduralne detale powierzchni!)
-    const MOUNTAIN_SEGMENTS = 16;
-    const SEGMENT_LEN = FAR_Z / MOUNTAIN_SEGMENTS;
-    const SHIP_REL_Z = 160;
-    const CAM_BACK_DIST = 165;
-    const CAM_LOOK_DIST = 125;
-
     // Pre-renderowane lekkie sprite'y poświaty (zastępują kosztowne wywołania createRadialGradient w każdej klatce!)
     const GLOW_SPRITES = {};
     function getGlowSprite(colorInner, colorMid) {
@@ -586,23 +423,6 @@
     /* ====================================================================
        5. POTOK RENDEROWANIA I MACIERZ POŚCIGOWA LOOK-AT 3D
        ==================================================================== */
-    const camera = {
-        x: 0,
-        y: 116,
-        z: -5,
-        targetX: 0,
-        targetY: 36,
-        targetZ: 285,
-        fov: 455,
-        baseFov: 455,
-        roll: 0,
-        shake: 0,
-        // Ortonormalna baza Look-At (Right, Up, Forward)
-        rx: 1, ry: 0, rz: 0,
-        ux: 0, uy: 1, uz: 0,
-        fx: 0, fy: 0, fz: 1
-    };
-
     const SUN_DIR = (() => {
         const lx = 0.14, ly = 0.44, lz = 0.887;
         const len = Math.hypot(lx, ly, lz);
@@ -614,13 +434,7 @@
     const REFLECT_DEPTH_BIAS = 95;
 
     // Lekka pula świateł punktowych (max 4 kluczowe źródła + wyłączone dla dalekiego tła)
-    const MAX_FRAME_LIGHTS = 2;
-    const frameLights = new Array(MAX_FRAME_LIGHTS);
-    for (let i = 0; i < MAX_FRAME_LIGHTS; i++) {
-        frameLights[i] = { x: 0, y: 0, z: 0, r: 0, g: 0, b: 0, rad: 100, rad2: 10000, invRad2: 0.0001, intensity: 1 };
-    }
     let frameLightCount = 0;
-    const transientLights3D = [];
 
     function pushFramePointLight(wx, wy, wz, r, g, b, radius, intensity) {
         if (frameLightCount >= MAX_FRAME_LIGHTS) return;
@@ -1191,28 +1005,9 @@
     /* ====================================================================
        7. STAN GRY, HANGAR 3D, MYŚLIWIEC, STEROWANIE I EFEKTY CZĄSTECZKOWE
        ==================================================================== */
-    const hangar = {
-        selectedShip: 0,
-        turntableAngle: 0.55,
-        dragging: false,
-        lastPointerX: 0,
-        idleSpinTimer: 0
-    };
-
     function getCurrentShip() {
         return SHIPS[hangar.selectedShip] || SHIPS[0];
     }
-
-    // Ulepszenia kupowane w Zbrojowni Międzysektorowej (10 modułów w układzie 5x2 w stylu Warblade)
-    const upgrades = {
-        plasma: 0,    // 0..5 -> moc/szybkostrzelność/Hyper-Lufa + odblokowuje 'counterpoint'
-        engine: 0,    // 0..5 -> zwrotność + czas/ładowanie/moc TURBO na żądanie + odblokowuje 'shaker'
-        armor: 0,     // 0..5 -> +1..+5 stałych segmentów Osłon + odblokowuje 'shimmer'
-        magnet: 0,    // 0..5 -> pasywny magnes monet + wartość monet (+20%/poz.)
-        spread: 0,    // 0..3 -> skośne lufy (1) -> stały Trójząb (2) -> 4-wiązkowy wachlarz (3)
-        pierce: 0,    // 0..3 -> przebicie 1 reaktora (1) -> Łamacz Pancerza (2) -> Hyper-Przebicie x2 (3)
-        collector: 0  // 0..3 -> +25%/+50%/+75% kredytów bojowych + dłuższe okno Combo
-    };
 
     function getEffectiveMaxShields() {
         return getCurrentShip().maxShields + upgrades.armor;
@@ -1251,148 +1046,6 @@
     function getEffectiveBoltScale() {
         return getCurrentShip().boltScale * (1 + upgrades.plasma * 0.05);
     }
-
-    const state = {
-        mode: 'MENU', // 'MENU' | 'PLAYING' | 'SHOP' | 'PAUSED' | 'GAMEOVER'
-        credits: 0,
-        totalCreditsEarned: 0,
-        shopOpenTimer: 0,
-        pendingWarp: null,
-        worldZ: 0,
-        distance: 0,
-        score: 0,
-        speed: 420,
-        baseSpeed: 630,
-        combo: 1,
-        maxCombo: 1,
-        comboTimer: 0,
-        comboShieldAwarded: false,
-        shields: 3,
-        invulnTimer: 0,
-        turboCharge: 40,
-        turboActive: false,
-        turboTimer: 0,
-        plasmaCharge: 100,
-        fireCooldown: 0,
-        muzzleFlash: 0,
-        zoneIndex: 0,
-        cycle: 1,
-        rawZoneCount: 0,
-        zoneStartDistance: 0,
-        nextZoneDistance: ZONES[0].length,
-        kickPulse: 0,
-        snarePulse: 0,
-        metroBlend: 0,
-        coreBlend: 0,
-        matrixBlend: 0,
-        voidBlend: 0,
-        spawnTimer: 0,
-        archCounter: 0,
-        flashAlpha: 0,
-        flashColor: '#00f3ff',
-        curbSparkTimer: 0,
-        countdownTimer: 0,
-        countdownStage: 0,
-        goBannerTimer: 0,
-        camIntroBlend: 0,
-        lockedTarget: null,
-        aimWarningArmor: false,
-        tridentTimer: 0,
-        magnetTimer: 0,
-        overShield: false,
-        policeOverheat: 0,
-        powerupWaveCooldown: 9,
-        mechanicWaveCooldown: 3,
-        phaseShiftTimer: 0,
-        empCharges: 0,
-        inGravityField: false,
-        sectorEvents: [],
-        nextEventIdx: 0,
-        activeTunnels: [],
-        inTunnel: false,
-        boostPadTimer: 0,
-        warpTransitionTimer: 0,
-        bossesDefeated: 0,
-        skyLightningFlash: 0,
-        lightningRgb: [165, 235, 255],
-        lightningTimer: 3.4
-    };
-
-    // Stan Aktywnego Bossa (Strażnika Sektora 1-2 oraz Finałowego Władcy Rdzenia OMEGA OVERLORD na końcu Poziomu 3)
-    const boss = {
-        active: false,
-        tier: 0, // 0 = HELIOS-I, 1 = AEGIS-II, 2 = OMEGA OVERLORD
-        name: '',
-        x: 0,
-        targetX: 0,
-        y: 78,
-        relZ: 680,
-        targetRelZ: 470,
-        roll: 0,
-        rot: 0,
-        hp: 100,
-        maxHp: 100,
-        leftWingHp: 0,
-        leftWingMax: 0,
-        rightWingHp: 0,
-        rightWingMax: 0,
-        hitFlash: 0,
-        leftFlash: 0,
-        rightFlash: 0,
-        moveTimer: 0,
-        mineTimer: 2.0,
-        laserState: 'IDLE', // 'IDLE' | 'WARN' | 'FIRE'
-        laserTimer: 2.6,
-        laserLanes: []
-    };
-
-    const player = {
-        alive: true,
-        laneX: 0,
-        vx: 0,
-        z: SHIP_REL_Z,
-        roll: 0,
-        pitch: 0,
-        yaw: 0,
-        hoverPhase: 0,
-        airborne: false,
-        jumpY: 0,
-        jumpStartZ: 0,
-        jumpSpanZ: 820,
-        airRingsHit: 0,
-        worldX: 0,
-        worldY: 18,
-        worldZ: SHIP_REL_Z,
-        bxX: 1, bxY: 0, bxZ: 0,
-        byX: 0, byY: 1, byZ: 0,
-        bzX: 0, bzY: 0, bzZ: 1
-    };
-
-    const input = {
-        left: false,
-        right: false,
-        fire: false,
-        pointerActive: false,
-        pointerTargetX: 0
-    };
-
-    const stars = [];
-    for (let i = 0; i < 55; i++) {
-        stars.push({
-            angle: Math.random() * Math.PI,
-            radius: 0.12 + Math.random() * 0.95,
-            z: 40 + Math.random() * 980,
-            size: 1.0 + Math.random() * 1.6
-        });
-    }
-
-    const entities = [];
-    const particles3D = [];
-    const debris3D = [];
-    const floatingTexts = [];
-    const projectiles3D = [];
-    const shockwaves3D = [];
-    const lightnings3D = [];
 
     // Twarde limity lekkich efektów geometrycznych (gwarancja wysokiego FPS bez przycięć przeglądarki)
     const MAX_PARTICLES = 10;
@@ -1485,11 +1138,6 @@
     }
 
     const RIBBON_MAX_NODES = 16;
-    const leftWingTrail = [];
-    const rightWingTrail = [];
-    const extraWingTrailA = [];
-    const extraWingTrailB = [];
-    const allWingTrails = [leftWingTrail, rightWingTrail, extraWingTrailA, extraWingTrailB];
     let trailSampleAccum = 0;
 
     // Oblicza bazę orientacji myśliwca (bx, by, bz) względem ramki stycznej drogi (R, U, T)
@@ -2637,149 +2285,6 @@
     /* ====================================================================
        7C. ZBROJOWNIA ORBITALNA (8 MODUŁÓW W STYLU WARBLADE • BEZ AUTO-FIRE)
        ==================================================================== */
-    const SHOP_ITEMS = [
-        {
-            id: 'plasma',
-            hotkey: '1',
-            icon: '⚡',
-            name: 'Kondensatory Plazmy',
-            costs: [450, 900, 1600, 2600, 4000],
-            maxTier: 5,
-            musicLayer: 'counterpoint',
-            musicLabel: '♫ +WARSTWA: KONTRAPUNKT',
-            getDesc(tier) {
-                if (tier >= 5) return 'MAKS (5/5): +90% mocy i szybkostrzelności + Hyper-Lufa dziobowa.';
-                if (tier === 2) return 'Poz. 3 odblokuje dodatkową centralną Hyper-Lufę dziobową oraz +18% mocy!';
-                return '+18% mocy i szybkostrzelności, -10% kosztu energii na poziom.';
-            }
-        },
-        {
-            id: 'engine',
-            hotkey: '2',
-            icon: '🚀',
-            name: 'Dopalacz Jonowy',
-            costs: [420, 860, 1500, 2450, 3800],
-            maxTier: 5,
-            musicLayer: 'shaker',
-            musicLabel: '♪ +WARSTWA: SHAKER 16TH',
-            getDesc(tier) {
-                if (tier >= 5) return 'MAKS (5/5): +45% zwrotności oraz +4.5s dłuższego i mocniejszego TURBO.';
-                return '+9% zwrotności, +0.9s dłuższego i +18% szybszego TURBO (stały przelot!).';
-            }
-        },
-        {
-            id: 'armor',
-            hotkey: '3',
-            icon: '🛡️',
-            name: 'Generator Pancerza',
-            costs: [520, 1050, 1850, 2900, 4400],
-            maxTier: 5,
-            musicLayer: 'shimmer',
-            musicLabel: '✦ +WARSTWA: SHIMMER PAD',
-            getDesc(tier) {
-                if (tier >= 5) return 'MAKS (5/5): Kadłub wzmocniony o +5 stałych segmentów Osłon.';
-                return 'Dodaje na stałe +1 maks. segment Osłon oraz ładuje Nad-Tarczę.';
-            }
-        },
-        {
-            id: 'magnet',
-            hotkey: '4',
-            icon: '🧲',
-            name: 'Rdzeń Magnetyczny',
-            costs: [380, 780, 1400, 2250, 3500],
-            maxTier: 5,
-            musicLayer: null,
-            utilityLabel: '₵ PASYWNY MAGNES & MONETY',
-            getDesc(tier) {
-                if (tier >= 5) return 'MAKS (5/5): Szeroki magnes (700 m) oraz +100% wartości złotych monet.';
-                return 'Stałe przyciąganie monet z sąsiednich pasów oraz +20% kredytów z monet.';
-            }
-        },
-        {
-            id: 'spread',
-            hotkey: '5',
-            icon: '🔱',
-            name: 'Rozszczepiacz Wiązki',
-            costs: [650, 1350, 2400],
-            maxTier: 3,
-            musicLayer: null,
-            utilityLabel: '🔥 STAŁE POSZERZENIE OGNIA',
-            getDesc(tier) {
-                if (tier >= 3) return 'MAKS (3/3): Stały 4-wiązkowy wachlarz (Power-Up na trasie daje 7 wiązek!).';
-                if (tier === 2) return 'Poz. 3 rozbudowuje Trójząb do stałego 4-wiązkowego wachlarza!';
-                if (tier === 1) return 'Poz. 2 rozbudowuje skośne lufy do pełnego, stałego Trójzębu!';
-                return 'Poz. 1 dokłada na stałe 2 skośne działka boczne pokrywające sąsiednie pasy.';
-            }
-        },
-        {
-            id: 'pierce',
-            hotkey: '6',
-            icon: '💥',
-            name: 'Głowice Przebijające',
-            costs: [580, 1200, 2200],
-            maxTier: 3,
-            musicLayer: null,
-            utilityLabel: '🎯 PRZEBICIE & ŁAMACZ PANCERZA',
-            getDesc(tier) {
-                if (tier >= 3) return 'MAKS (3/3): Hyper-Przebicie (2 cele) + podwójne obrażenia pancerza!';
-                if (tier === 2) return 'Poz. 3: wiązki przebijają 2 cele na wylot i kruszą pancerz 2x szybciej!';
-                if (tier === 1) return 'Poz. 2 (Łamacz Pancerza): pozwala rozbijać ogniem szare pancerne monolity!';
-                return 'Poz. 1: Wiązki plazmy przebijają zielone reaktory na wylot, rażąc cele za nimi.';
-            }
-        },
-        {
-            id: 'collector',
-            hotkey: '7',
-            icon: '💎',
-            name: 'Kolektor Kredytów',
-            costs: [460, 950, 1750],
-            maxTier: 3,
-            musicLayer: null,
-            utilityLabel: '📈 MNOŻNIK EKONOMII & COMBO',
-            getDesc(tier) {
-                if (tier >= 3) return 'MAKS (3/3): +75% do wszystkich Kredytów Bojowych oraz +3.0s czasu Combo.';
-                return '+25% do wszystkich zdobywanych Kredytów Bojowych (₵) oraz +1.0s okna Combo.';
-            }
-        },
-        {
-            id: 'repair',
-            hotkey: '8',
-            icon: '🔧',
-            name: 'Pełny Serwis & Tarcza',
-            cost: 280,
-            tactical: true,
-            utilityLabel: '🛠️ DOK NAPRAWCZY KADŁUBA',
-            getDesc() {
-                return 'Naprawia wszystkie uszkodzone segmenty Osłon do 100% i zakłada Nad-Tarczę.';
-            }
-        },
-        {
-            id: 'emp',
-            hotkey: '9',
-            icon: '💣',
-            name: 'Bomba EMP [Q]',
-            cost: 600,
-            tactical: true,
-            utilityLabel: '⚡ SUPER-NOVA (MAKS. 2 ŁADUNKI)',
-            getDesc() {
-                return 'Niszczy przeszkody przed statkiem i razi Bossa falą EMP. Odpal klawiszem [Q].';
-            }
-        },
-        {
-            id: 'score_transfer',
-            hotkey: '0',
-            icon: '🏆',
-            name: 'Transfer na Wynik',
-            cost: 500,
-            tactical: true,
-            utilityLabel: '⭐ KREDYTY → PUNKTY RANGI S',
-            getDesc() {
-                const ptsGain = (7500 * state.cycle).toLocaleString('pl-PL');
-                return `Zamienia 500 ₵ na natychmiastową premię +${ptsGain} PKT do Tabeli Rekordów.`;
-            }
-        }
-    ];
-
     function isMusicLayerUnlocked(layer) {
         if (layer === 'counterpoint') return upgrades.plasma >= 1;
         if (layer === 'shaker') return upgrades.engine >= 1;
@@ -2866,7 +2371,7 @@
                         `</div>` +
                         `<div class="shop-item-name">${it.icon} ${it.name}</div>` +
                         badgeHtml +
-                        `<div class="shop-item-desc">${it.getDesc(curTierVal)}</div>` +
+                        `<div class="shop-item-desc">${it.getDesc(curTierVal, state.cycle)}</div>` +
                     `</div>` +
                     `<button type="button" class="shop-buy-btn${isMaxed ? ' btn-maxed' : ''}" data-buy-id="${it.id}" ${(!canAfford || isMaxed) ? 'disabled' : ''}>${btnText}</button>` +
                 `</div>`;
@@ -3810,16 +3315,23 @@
         if (state.archCounter % 10 === 0) {
             const snappedArchZ = Math.round(baseAbsZ / SEGMENT_LEN) * SEGMENT_LEN;
             const kind = getZoneKind(lvl);
-            const style = kind === 'QUANTUM_GRID' ? 'QUANTUM_GRID' : (kind === 'SOLAR_FLARE' ? 'SOLAR_CROWN' : (kind === 'OUTRUN_SUNSET' ? 'CURVED' : (kind === 'CYBER_METROPOLIS' ? 'GANTRY' : (kind === 'CRIMSON_CORE' ? 'PYRAMID' : (kind === 'EMERALD_MATRIX' ? 'MATRIX_GATE' : 'ASTRAL_CROWN')))));
-            entities.push({
-                kind: 'ARCH',
-                archStyle: style,
-                x: 0,
-                y: 0,
-                absZ: snappedArchZ,
-                z: snappedArchZ - state.worldZ,
-                rot: 0
-            });
+            const style = kind === 'CYBER_METROPOLIS' ? 'GANTRY'
+                : (kind === 'CRIMSON_CORE' ? 'CORE_TUNNEL'
+                    : (kind === 'SOLAR_FLARE' ? 'SOLAR_CROWN'
+                        : (kind === 'EMERALD_MATRIX' ? 'MATRIX_MARKERS'
+                            : (kind === 'QUANTUM_GRID' ? 'QUANTUM_LATTICE'
+                                : (kind === 'POLICE_LOCKDOWN' ? 'POLICE_CHECKPOINT' : '')))));
+            if (style) {
+                entities.push({
+                    kind: 'ARCH',
+                    archStyle: style,
+                    x: 0,
+                    y: 0,
+                    absZ: snappedArchZ,
+                    z: snappedArchZ - state.worldZ,
+                    rot: 0
+                });
+            }
         }
 
         if (boss.active) {
@@ -5667,7 +5179,7 @@
             else if (e.kind === 'ARCH') enqueueHighwayArch3D(e, zone);
             else if (e.kind === 'RAMP') enqueueJumpRamp3D(e);
             else if (e.kind === 'AIR_RING') enqueueAirRing3D(e);
-            else if (e.kind === 'TUNNEL_RIB') enqueueTunnelRib3D(e, zone);
+            else if (e.kind === 'TUNNEL_RIB' && getZoneKind(state.zoneIndex) === 'CRIMSON_CORE') enqueueTunnelRib3D(e, zone);
             else if (e.kind === 'WARP_GATE_RIB') enqueueWarpGateRib3D(e);
             else if (e.kind === 'BOOST_PAD') enqueueBoostPad3D(e);
             else if (e.kind === 'VAULT_DRONE') enqueueVaultDrone3D(e, zone);
@@ -5759,6 +5271,7 @@
 
         const kick = state.kickPulse;
         const snare = state.snarePulse;
+        const sectorKind = getZoneKind(state.zoneIndex);
 
         ctx.save();
         ctx.translate(cx, cy);
@@ -5796,6 +5309,71 @@
             }
         }
         ctx.stroke();
+
+        if (sectorKind === 'OUTRUN_SUNSET') {
+            ctx.save();
+            const travel = state.worldZ * 0.00014;
+            for (let i = 0; i < 3; i++) {
+                const phase = ((travel + i * 0.34) % 1 + 1) % 1;
+                const size = Math.min(W, H) * (0.014 + (i % 2) * 0.006);
+                const flyX = -W * 0.46 + phase * W * 0.92;
+                const flyY = horizonY - H * (0.16 + (i % 3) * 0.075) + Math.sin(travel * 4 + i) * 5;
+                ctx.save();
+                ctx.translate(flyX, flyY);
+                ctx.rotate(Math.sin(travel * 2 + i) * 0.035);
+                ctx.fillStyle = '#190d30';
+                ctx.strokeStyle = 'rgba(255, 160, 205, 0.72)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(-size * 1.8, 0);
+                ctx.lineTo(-size * 0.32, -size * 0.18);
+                ctx.lineTo(0, -size * 0.72);
+                ctx.lineTo(size * 0.30, -size * 0.16);
+                ctx.lineTo(size * 1.55, 0);
+                ctx.lineTo(size * 0.28, size * 0.12);
+                ctx.lineTo(0, size * 0.42);
+                ctx.lineTo(-size * 0.34, size * 0.12);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(-size * 1.6, 0);
+                ctx.lineTo(-size * 3.2, size * 0.12);
+                ctx.stroke();
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        if (sectorKind === 'ASTRAL_VOID') {
+            ctx.save();
+            ctx.globalAlpha = clamp(state.voidBlend, 0, 1);
+            const structureScale = Math.min(W, H);
+            for (let i = 0; i < 4; i++) {
+                const offset = (i - 1.5) * W * 0.24;
+                const x = horizonX + offset;
+                const width = structureScale * (0.055 + (i % 2) * 0.025);
+                const height = structureScale * (0.40 + (i % 3) * 0.09);
+                const sway = Math.sin(state.worldZ * 0.00016 + i) * structureScale * 0.012;
+                ctx.fillStyle = (i & 1) === 0 ? '#090719' : '#100b27';
+                ctx.strokeStyle = (i & 1) === 0 ? 'rgba(255, 202, 92, 0.66)' : 'rgba(115, 214, 255, 0.58)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(x - width, horizonY + 2);
+                ctx.lineTo(x - width * 0.72 + sway, horizonY - height * 0.62);
+                ctx.lineTo(x - width * 0.25, horizonY - height * 0.84);
+                ctx.lineTo(x, horizonY - height);
+                ctx.lineTo(x + width * 0.28, horizonY - height * 0.76);
+                ctx.lineTo(x + width, horizonY + 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(x, horizonY - height * 0.44, width * 1.48, height * 0.075, -0.12, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
 
         // Zachodzące słońce Synthwave (bez createRadialGradient w pętli — używamy pre-renderowanego sprite'a!)
         const sunRadius = Math.min(W, H) * 0.24;
@@ -6047,6 +5625,20 @@
             ctx.arc(sunX, cY, sunRadius * (0.19 + kick * 0.065), 0, Math.PI * 2);
             ctx.fill();
 
+            ctx.strokeStyle = 'rgba(255, 164, 52, 0.74)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            for (let i = 0; i < 12; i++) {
+                const phase = ((state.worldZ * 0.0013 + i * 0.173) % 1 + 1) % 1;
+                const angle = i * 2.399 + state.worldZ * 0.00042;
+                const radius = sunRadius * (0.88 + phase * 0.72);
+                const x = sunX + Math.cos(angle) * radius;
+                const y = cY + Math.sin(angle) * radius * 0.62;
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(angle) * (4 + phase * 9), y - (5 + phase * 15));
+            }
+            ctx.stroke();
+
             ctx.restore();
         }
 
@@ -6097,6 +5689,22 @@
                 else ctx.lineTo(px, py);
             }
             ctx.closePath();
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(0, 255, 148, 0.26)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let i = -5; i <= 5; i++) {
+                const spread = i / 5;
+                ctx.moveTo(sunX + spread * sunRadius * 0.7, horizonY);
+                ctx.lineTo(sunX + spread * sunRadius * 2.6, horizonY - sunRadius * 0.72);
+            }
+            for (let i = 1; i <= 4; i++) {
+                const y = horizonY - sunRadius * i * 0.13;
+                const width = sunRadius * (0.72 + i * 0.34);
+                ctx.moveTo(sunX - width, y);
+                ctx.lineTo(sunX + width, y);
+            }
             ctx.stroke();
             ctx.restore();
         }
@@ -8073,116 +7681,38 @@
         const absZ = e.absZ;
         const distCam = absZ - camera.z;
         if (absZ <= camera.z + NEAR_Z || distCam > FAR_Z + 140) return;
+        if (!e.archStyle) return;
 
         getRoadFrame(absZ, entFrame);
         const zF = -22;
         const zB = 22;
-        const reflectHere = false;
-        const structRgb = [26, 14, 52];
-        const darkStructRgb = [14, 7, 30];
-        const neonEdge = zone.gridRgb;
         const FW = (lx, ly, lz) => frameToWorld(entFrame, lx, ly, lz);
+        const emitArchFace = (verts, baseCol, edge) => pushShadedFace(verts, baseCol, edge, archOpts, zone);
 
-        const emitArchFace = (verts, baseCol, edge, doRefl) => {
-            pushShadedFace(verts, baseCol, edge, archOpts, zone);
-            if (reflectHere && doRefl) {
-                pushReflectedShadedFace(verts, entFrame, baseCol, edge, archOpts, zone);
-            }
-        };
+        if (e.archStyle === 'CORE_TUNNEL') {
+            const wOut = ROAD_HALF_WIDTH + 18;
+            const wMid = ROAD_HALF_WIDTH - 70;
+            const nodesX = [-wOut, -wOut, -wMid, wMid, wOut, wOut];
+            const nodesY = [0, 132, 218, 218, 132, 0];
 
-        // W Strefie 5 (EMERALD MATRIX): Heksagonalna Brama Danych (Matrix Hex-Portal)
-        if (e.archStyle === 'MATRIX_GATE') {
-            const pIn = ROAD_HALF_WIDTH + 10;
-            const pOut = ROAD_HALF_WIDTH + 72;
-            const midIn = ROAD_HALF_WIDTH - 95;
-            const hKnee = 195;
-            const hTop = 315;
-            const cA = [8, 38, 28];
-            const cB = [4, 22, 16];
-            const emE = [0, 255, 148];
-
-            for (const s of [-1, 1]) {
-                const x0i = s * pIn, x0o = s * pOut;
-                const x1i = s * pIn, x1o = s * pOut;
-                const x2i = s * midIn, x2o = s * (midIn + 56);
-                if (s === 1) {
-                    emitArchFace([FW(x0i, 0, zF), FW(x1i, hKnee, zF), FW(x1o, hKnee, zF), FW(x0o, 0, zF)], cA, emE, false);
-                    emitArchFace([FW(x1i, hKnee, zF), FW(x2i, hTop, zF), FW(x2o, hTop, zF), FW(x1o, hKnee, zF)], cB, emE, false);
-                } else {
-                    emitArchFace([FW(x0o, 0, zF), FW(x1o, hKnee, zF), FW(x1i, hKnee, zF), FW(x0i, 0, zF)], cA, emE, false);
-                    emitArchFace([FW(x1o, hKnee, zF), FW(x2o, hTop, zF), FW(x2i, hTop, zF), FW(x1i, hKnee, zF)], cB, emE, false);
+            for (let rib = 0; rib < 3; rib++) {
+                getRoadFrame(absZ + (rib - 1) * 58, entFrame);
+                for (let k = 0; k < nodesX.length - 1; k++) {
+                    const fill = (k & 1) === 0 ? 'rgba(46, 8, 10, 0.88)' : 'rgba(76, 15, 8, 0.82)';
+                    pushFlatFace([
+                        FW(nodesX[k], nodesY[k], -7),
+                        FW(nodesX[k + 1], nodesY[k + 1], -7),
+                        FW(nodesX[k + 1], nodesY[k + 1], 7),
+                        FW(nodesX[k], nodesY[k], 7)
+                    ], fill, k === 2 ? '#ffb02e' : '#f13c20', 1.1, 8, true, true);
                 }
-            }
-            const spanT = midIn + 56;
-            emitArchFace([FW(-spanT, hTop - 36, zF), FW(-spanT, hTop, zF), FW(spanT, hTop, zF), FW(spanT, hTop - 36, zF)], cA, emE, false);
-            return;
-        }
-
-        // W Strefie 8 (ASTRAL VOID): Królewska Korona Astralna (Astral Crown Spire)
-        if (e.archStyle === 'ASTRAL_CROWN') {
-            const pIn = ROAD_HALF_WIDTH + 14;
-            const pOut = ROAD_HALF_WIDTH + 86;
-            const tipX = 110;
-            const hSpire = 385;
-            const cA = [28, 16, 68];
-            const cB = [46, 26, 104];
-            const goldE = [255, 210, 75];
-            const cyanE = [130, 225, 255];
-
-            for (const s of [-1, 1]) {
-                const xBi = s * pIn, xBo = s * pOut, xTip = s * tipX;
-                if (s === 1) {
-                    emitArchFace([FW(xBi, 0, zF), FW(xTip, hSpire, zF), FW(xBo, 0, zF)], cA, goldE, false);
-                    emitArchFace([FW(xBi, 0, zB), FW(xTip, hSpire, zB), FW(xTip, hSpire, zF), FW(xBi, 0, zF)], cB, cyanE, false);
-                } else {
-                    emitArchFace([FW(xBo, 0, zF), FW(xTip, hSpire, zF), FW(xBi, 0, zF)], cA, goldE, false);
-                    emitArchFace([FW(xBi, 0, zF), FW(xTip, hSpire, zF), FW(xTip, hSpire, zB), FW(xBi, 0, zB)], cB, cyanE, false);
-                }
-            }
-            const fogVisA = 1 - Math.pow(clamp(distCam / FAR_Z, 0, 1), 1.45);
-            if (fogVisA > 0.08) {
+                const sparkY = 158 + (rib % 2) * 24;
                 pushFlatFace([
-                    FW(0, 345, -6),
-                    FW(34, 305, -6),
-                    FW(0, 265, -6),
-                    FW(-34, 305, -6)
-                ], `rgba(255, 215, 80, ${(0.82 * fogVisA).toFixed(3)})`, '#80e8ff', 1.1, 3, true);
-            }
-            return;
-        }
-
-        // W Strefie 3 (CRIMSON CORE): Monumentalny Piramidalny Portal Rdzenia (Triangular Core Spire)
-        if (e.archStyle === 'PYRAMID') {
-            const pOut = ROAD_HALF_WIDTH + 95;
-            const pIn  = ROAD_HALF_WIDTH + 18;
-            const apexY = 410;
-            const innerApexY = 335;
-            const cDark = [38, 10, 14];
-            const cMid  = [68, 18, 18];
-            const goldE = [255, 185, 35];
-            const redE  = [255, 55, 20];
-
-            for (const s of [-1, 1]) {
-                const xO = s * pOut;
-                const xI = s * pIn;
-                if (s === 1) {
-                    emitArchFace([FW(xI, 0, zF), FW(0, innerApexY, zF), FW(0, apexY, zF), FW(xO, 0, zF)], cMid, goldE, true);
-                    emitArchFace([FW(xI, 0, zB), FW(0, innerApexY, zB), FW(0, innerApexY, zF), FW(xI, 0, zF)], cDark, redE, true);
-                } else {
-                    emitArchFace([FW(xO, 0, zF), FW(0, apexY, zF), FW(0, innerApexY, zF), FW(xI, 0, zF)], cMid, goldE, true);
-                    emitArchFace([FW(xI, 0, zF), FW(0, innerApexY, zF), FW(0, innerApexY, zB), FW(xI, 0, zB)], cDark, redE, true);
-                }
-            }
-
-            // Zawieszony pod szczytem piramidy żarzący się romb reaktora
-            const fogVisP = 1 - Math.pow(clamp(distCam / FAR_Z, 0, 1), 1.45);
-            if (fogVisP > 0.08) {
-                pushFlatFace([
-                    FW(0, innerApexY - 12, -6),
-                    FW(28, innerApexY - 46, -6),
-                    FW(0, innerApexY - 82, -6),
-                    FW(-28, innerApexY - 46, -6)
-                ], `rgba(255, 195, 40, ${(0.78 * fogVisP).toFixed(3)})`, '#ffffff', 1.1, 3, true);
+                    FW(-10, sparkY, -8),
+                    FW(0, sparkY + 10, -8),
+                    FW(10, sparkY, -8),
+                    FW(0, sparkY - 10, -8)
+                ], 'rgba(255, 196, 62, 0.92)', '#fff0a0', 1.0, 10, true);
             }
             return;
         }
@@ -8204,18 +7734,18 @@
                 const xBi = s * pIn, xBo = s * pOut;
                 const xTi = s * topIn, xTo = s * (topIn + 64);
                 if (s === 1) {
-                    emitArchFace([FW(xBi, 0, zF), FW(xTi, hBeamTop, zF), FW(xTo, hBeamTop, zF), FW(xBo, 0, zF)], mColA, cyanEdge, true);
-                    emitArchFace([FW(xBi, 0, zB), FW(xTi, hBeamTop, zB), FW(xTi, hBeamTop, zF), FW(xBi, 0, zF)], mColB, violetEdge, true);
+                    emitArchFace([FW(xBi, 0, zF), FW(xTi, hBeamTop, zF), FW(xTo, hBeamTop, zF), FW(xBo, 0, zF)], mColA, cyanEdge);
+                    emitArchFace([FW(xBi, 0, zB), FW(xTi, hBeamTop, zB), FW(xTi, hBeamTop, zF), FW(xBi, 0, zF)], mColB, violetEdge);
                 } else {
-                    emitArchFace([FW(xBo, 0, zF), FW(xTo, hBeamTop, zF), FW(xTi, hBeamTop, zF), FW(xBi, 0, zF)], mColA, cyanEdge, true);
-                    emitArchFace([FW(xBi, 0, zF), FW(xTi, hBeamTop, zF), FW(xTi, hBeamTop, zB), FW(xBi, 0, zB)], mColB, violetEdge, true);
+                    emitArchFace([FW(xBo, 0, zF), FW(xTo, hBeamTop, zF), FW(xTi, hBeamTop, zF), FW(xBi, 0, zF)], mColA, cyanEdge);
+                    emitArchFace([FW(xBi, 0, zF), FW(xTi, hBeamTop, zF), FW(xTi, hBeamTop, zB), FW(xBi, 0, zB)], mColB, violetEdge);
                 }
             }
 
             // Masywna, pozioma belka mostowa nad wszystkimi 5 pasami
             const spanTop = topIn + 64;
-            emitArchFace([FW(-spanTop, hBeamBot, zF), FW(-spanTop, hBeamTop, zF), FW(spanTop, hBeamTop, zF), FW(spanTop, hBeamBot, zF)], mColA, violetEdge, false);
-            emitArchFace([FW(-topIn, hBeamBot, zB), FW(-topIn, hBeamBot, zF), FW(topIn, hBeamBot, zF), FW(topIn, hBeamBot, zB)], mColB, cyanEdge, false);
+            emitArchFace([FW(-spanTop, hBeamBot, zF), FW(-spanTop, hBeamTop, zF), FW(spanTop, hBeamTop, zF), FW(spanTop, hBeamBot, zF)], mColA, violetEdge);
+            emitArchFace([FW(-topIn, hBeamBot, zB), FW(-topIn, hBeamBot, zF), FW(topIn, hBeamBot, zF), FW(topIn, hBeamBot, zB)], mColB, cyanEdge);
 
             // Pionowe żebra świetlne nad każdym z 5 pasów ruchu
             const laneCenters = [-360, -180, 0, 180, 360];
@@ -8237,60 +7767,127 @@
             return;
         }
 
-        // Zaokrąglony, 8-segmentowy łuk mega-bramy 3D rozpięty płynnie nad całą szerokością autostrady
-        const archSegs = 8;
-        const spanIn = ROAD_HALF_WIDTH + 6;
-        const spanOut = ROAD_HALF_WIDTH + 68;
-        const baseH = 95;
-        const archRiseIn = 245;
-        const archRiseOut = 292;
-
-        // Pionowe cokoły bazowe po obu stronach szosy
-        for (const s of [-1, 1]) {
-            const xi = s * spanIn;
-            const xo = s * spanOut;
-            if (s === 1) {
-                emitArchFace([FW(xi, 0, zF), FW(xi, baseH, zF), FW(xo, baseH, zF), FW(xo, 0, zF)], structRgb, neonEdge, true);
-                emitArchFace([FW(xi, 0, zB), FW(xi, baseH, zB), FW(xi, baseH, zF), FW(xi, 0, zF)], darkStructRgb, [0, 243, 255], true);
-            } else {
-                emitArchFace([FW(xo, 0, zF), FW(xo, baseH, zF), FW(xi, baseH, zF), FW(xi, 0, zF)], structRgb, neonEdge, true);
-                emitArchFace([FW(xi, 0, zF), FW(xi, baseH, zF), FW(xi, baseH, zB), FW(xi, 0, zB)], darkStructRgb, [0, 243, 255], true);
+        if (e.archStyle === 'SOLAR_CROWN') {
+            const segments = 7;
+            const baseY = 70;
+            for (let band = 0; band < 2; band++) {
+                const span = ROAD_HALF_WIDTH + 18 + band * 34;
+                const rise = 228 + band * 44;
+                for (let i = 0; i < segments; i++) {
+                    const a0 = (i / segments) * Math.PI;
+                    const a1 = ((i + 1) / segments) * Math.PI;
+                    const x0 = Math.cos(a0) * span;
+                    const y0 = baseY + Math.sin(a0) * rise;
+                    const x1 = Math.cos(a1) * span;
+                    const y1 = baseY + Math.sin(a1) * rise;
+                    const thickness = band === 0 ? 14 : 9;
+                    const innerSpan = span - thickness;
+                    const innerRise = rise - thickness;
+                    const ix0 = Math.cos(a0) * innerSpan;
+                    const iy0 = baseY + Math.sin(a0) * innerRise;
+                    const ix1 = Math.cos(a1) * innerSpan;
+                    const iy1 = baseY + Math.sin(a1) * innerRise;
+                    const fill = (i & 1) === 0 ? [88, 42, 8] : [132, 62, 10];
+                    emitArchFace([
+                        FW(x0, y0, zF), FW(x1, y1, zF),
+                        FW(ix1, iy1, zF), FW(ix0, iy0, zF)
+                    ], fill, band === 0 ? [255, 205, 72] : [255, 138, 30]);
+                }
             }
+            return;
         }
 
-        // Gładki łuk z 8 segmentów trapezowych 3D (ściana przednia, wewnętrzne podniebienie i grzbiet)
-        for (let i = 0; i < archSegs; i++) {
-            const a0 = (i / archSegs) * Math.PI;
-            const a1 = ((i + 1) / archSegs) * Math.PI;
-
-            // Od prawej (+X) przez szczyt do lewej (-X)
-            const xIn0 = Math.cos(a0) * spanIn;
-            const yIn0 = baseH + Math.sin(a0) * archRiseIn;
-            const xOut0 = Math.cos(a0) * spanOut;
-            const yOut0 = baseH + Math.sin(a0) * archRiseOut;
-
-            const xIn1 = Math.cos(a1) * spanIn;
-            const yIn1 = baseH + Math.sin(a1) * archRiseIn;
-            const xOut1 = Math.cos(a1) * spanOut;
-            const yOut1 = baseH + Math.sin(a1) * archRiseOut;
-
-            const segCol = (i & 1) === 0 ? structRgb : darkStructRgb;
-            const doRefl = (i === 0 || i === archSegs - 1);
-
-            // Przednia fasada segmentu łuku
-            emitArchFace([
-                FW(xIn0, yIn0, zF), FW(xOut0, yOut0, zF),
-                FW(xOut1, yOut1, zF), FW(xIn1, yIn1, zF)
-            ], segCol, neonEdge, doRefl);
-
-            // Wewnętrzne, podświetlone podniebienie łuku (widoczne od dołu podczas przejazdu!)
-            emitArchFace([
-                FW(xIn0, yIn0, zB), FW(xIn0, yIn0, zF),
-                FW(xIn1, yIn1, zF), FW(xIn1, yIn1, zB)
-            ], darkStructRgb, [0, 243, 255], doRefl);
+        if (e.archStyle === 'MATRIX_MARKERS') {
+            const postX = ROAD_HALF_WIDTH + 24;
+            for (let side = -1; side <= 1; side += 2) {
+                const x = side * postX;
+                emitArchFace([
+                    FW(x - 9, 0, zF), FW(x - 9, 152, zF),
+                    FW(x + 9, 152, zF), FW(x + 9, 0, zF)
+                ], [5, 42, 31], [0, 238, 140]);
+                for (let node = 0; node < 3; node++) {
+                    const y = 35 + node * 42;
+                    pushFlatFace([
+                        FW(x, y + 15, zF - 1),
+                        FW(x + side * 15, y, zF - 1),
+                        FW(x, y - 15, zF - 1),
+                        FW(x - side * 15, y, zF - 1)
+                    ], node === 1 ? 'rgba(130, 255, 210, 0.92)' : 'rgba(0, 220, 125, 0.82)', '#d1ffe9', 1.2, 4, true);
+                }
+            }
+            return;
         }
 
-        // Usunięto wewnętrzną poziomą belkę skanującą łuku, aby nie zasłaniała przeszkód na horyzoncie
+        if (e.archStyle === 'QUANTUM_LATTICE') {
+            const outerX = ROAD_HALF_WIDTH + 22;
+            const innerX = ROAD_HALF_WIDTH - 84;
+            const peakY = 338;
+            emitArchFace([
+                FW(-outerX, 0, zF), FW(-innerX, 292, zF),
+                FW(-innerX + 22, 292, zF), FW(-outerX + 28, 0, zF)
+            ], [28, 18, 74], [170, 112, 255]);
+            emitArchFace([
+                FW(outerX, 0, zF), FW(innerX, 292, zF),
+                FW(innerX - 22, 292, zF), FW(outerX - 28, 0, zF)
+            ], [28, 18, 74], [95, 220, 255]);
+            emitArchFace([
+                FW(-innerX, 292, zF), FW(0, peakY, zF),
+                FW(innerX, 292, zF), FW(0, 248, zF)
+            ], [39, 24, 104], [170, 112, 255]);
+            emitArchFace([
+                FW(-outerX, 0, zB), FW(-innerX, 292, zB),
+                FW(-innerX + 22, 292, zB), FW(-outerX + 28, 0, zB)
+            ], [20, 15, 58], [115, 207, 255]);
+            emitArchFace([
+                FW(outerX, 0, zB), FW(innerX, 292, zB),
+                FW(innerX - 22, 292, zB), FW(outerX - 28, 0, zB)
+            ], [20, 15, 58], [155, 112, 255]);
+
+            const latticeHalf = innerX - 34;
+            const beam = 9;
+            for (let diagonal = -1; diagonal <= 1; diagonal += 2) {
+                const yStart = 44;
+                const yEnd = 246;
+                const xStart = -diagonal * latticeHalf;
+                const xEnd = diagonal * latticeHalf;
+                emitArchFace([
+                    FW(xStart, yStart, zF - 2),
+                    FW(xEnd, yEnd, zF - 2),
+                    FW(xEnd - diagonal * beam, yEnd - beam, zF - 2),
+                    FW(xStart + diagonal * beam, yStart + beam, zF - 2)
+                ], diagonal < 0 ? [55, 38, 132] : [24, 76, 132], diagonal < 0 ? [195, 145, 255] : [90, 225, 255]);
+            }
+            return;
+        }
+
+        if (e.archStyle === 'POLICE_CHECKPOINT') {
+            const roadEdge = ROAD_HALF_WIDTH - 12;
+            for (let stripe = 0; stripe < 6; stripe++) {
+                const z0 = -20 + stripe * 7;
+                const fill = stripe % 3 === 0
+                    ? 'rgba(255, 70, 50, 0.86)'
+                    : (stripe % 3 === 1 ? 'rgba(210, 232, 255, 0.82)' : 'rgba(45, 154, 255, 0.86)');
+                pushFlatFace([
+                    FW(-roadEdge, 1.2, z0),
+                    FW(roadEdge, 1.2, z0),
+                    FW(roadEdge, 1.2, z0 + 3.2),
+                    FW(-roadEdge, 1.2, z0 + 3.2)
+                ], fill, '', 0, 12, false, true);
+            }
+            for (let side = -1; side <= 1; side += 2) {
+                const x = side * (ROAD_HALF_WIDTH + 20);
+                emitArchFace([
+                    FW(x - 7, 0, zF), FW(x - 7, 138, zF),
+                    FW(x + 7, 138, zF), FW(x + 7, 0, zF)
+                ], [18, 29, 48], [95, 185, 255]);
+                pushFlatFace([
+                    FW(x - 22, 105, zF - 2), FW(x + 22, 105, zF - 2),
+                    FW(x + 22, 131, zF - 2), FW(x - 22, 131, zF - 2)
+                ], side < 0 ? '#e94135' : '#328dff', '#e7f4ff', 1.2, 3, true);
+            }
+            return;
+        }
+
     }
 
     const debrisOpts = { specular: 0.9, shininess: 24, rim: 0.4, doubleSided: true, edgeAlpha: 0.85, lineWidth: 1.2, skipPointLights: true };
