@@ -2,34 +2,15 @@
     'use strict';
 
 /* ====================================================================
-       2. KONFIGURACJA 3 UNIKALNYCH POZIOMÓW + ROTACJA WARIACJI (CYKLI)
+       2. KONFIGURACJA 8 SEKTORÓW + ROTACJA WARIACJI (CYKLI)
        ==================================================================== */
+    // bossTier stays tied to each sector's existing Boss variant, independent of campaign slot.
     const ZONES = [
-        // POLICE LOCKDOWN — szybki test sektora pościgowego; docelowo Slot 7 w kampanii 10 sektorów.
-        {
-            kind: 'POLICE_LOCKDOWN',
-            name: 'POLICE LOCKDOWN',
-            length: 4300,
-            skyTopRgb: [2, 8, 24],
-            skyMidRgb: [9, 18, 45],
-            skyHorizonRgb: [72, 105, 155],
-            fogRgb: [8, 16, 32],
-            sunLightRgb: [105, 190, 255],
-            specRgb: [220, 238, 255],
-            ambientRgb: [12, 24, 48],
-            bounceRgb: [70, 170, 255],
-            terrainBaseRgb: [18, 26, 38],
-            roadDeckRgb: [6, 10, 18],
-            gridRgb: [70, 180, 255],
-            mountainEdgeRgb: [95, 120, 150],
-            sunTopRgb: [235, 245, 255],
-            sunBottomRgb: [40, 110, 180],
-            obstacleRgb: [255, 70, 45]
-        },
         {
             kind: 'OUTRUN_SUNSET',
             name: 'STREFA 1: OUTRUN SUNSET',
             length: 2500,
+            bossTier: 1,
             skyTopRgb: [6, 1, 18],
             skyMidRgb: [31, 6, 56],
             skyHorizonRgb: [255, 0, 127],
@@ -50,6 +31,7 @@
             kind: 'CYBER_METROPOLIS',
             name: 'STREFA 2: CYBER METROPOLIS',
             length: 3100,
+            bossTier: 2,
             skyTopRgb: [2, 3, 14],
             skyMidRgb: [10, 10, 42],
             skyHorizonRgb: [132, 42, 255],
@@ -66,11 +48,33 @@
             sunBottomRgb: [124, 24, 255],
             obstacleRgb: [255, 50, 135]
         },
-        // SOLAR FLARE — szybki reskin CRIMSON CORE; docelowo slot 4 w kampanii 10 sektorów.
+        {
+            kind: 'CRIMSON_CORE',
+            name: 'STREFA 3: CRIMSON CORE',
+            length: 3600, // Poziom 3: Wulkaniczne iglice bazaltowe, Cyber-Metal i Pancernik OMEGA-III
+            bossTier: 4,
+            skyTopRgb: [14, 2, 4],
+            skyMidRgb: [56, 8, 12],
+            skyHorizonRgb: [255, 68, 20],
+            fogRgb: [38, 6, 10],
+            sunLightRgb: [255, 165, 55],
+            specRgb: [255, 240, 175],
+            ambientRgb: [42, 10, 14],
+            bounceRgb: [255, 145, 0],
+            terrainBaseRgb: [48, 10, 16],
+            roadDeckRgb: [18, 5, 7],
+            gridRgb: [255, 136, 0],
+            mountainEdgeRgb: [255, 70, 30],
+            sunTopRgb: [255, 238, 120],
+            sunBottomRgb: [255, 18, 0],
+            obstacleRgb: [255, 140, 20]
+        },
+        // SOLAR FLARE — reskin CRIMSON CORE, stały Slot 4 w kampanii 8 sektorów.
         {
             kind: 'SOLAR_FLARE',
             name: 'SOLAR FLARE',
             length: 2800,
+            bossTier: 3,
             skyTopRgb: [18, 8, 2],
             skyMidRgb: [72, 36, 8],
             skyHorizonRgb: [255, 170, 45],
@@ -88,29 +92,10 @@
             obstacleRgb: [255, 168, 28]
         },
         {
-            kind: 'CRIMSON_CORE',
-            name: 'STREFA 3: CRIMSON CORE',
-            length: 3600, // Poziom 3: Wulkaniczne iglice bazaltowe, Cyber-Metal i Pancernik OMEGA-III
-            skyTopRgb: [14, 2, 4],
-            skyMidRgb: [56, 8, 12],
-            skyHorizonRgb: [255, 68, 20],
-            fogRgb: [38, 6, 10],
-            sunLightRgb: [255, 165, 55],
-            specRgb: [255, 240, 175],
-            ambientRgb: [42, 10, 14],
-            bounceRgb: [255, 145, 0],
-            terrainBaseRgb: [48, 10, 16],
-            roadDeckRgb: [18, 5, 7],
-            gridRgb: [255, 136, 0],
-            mountainEdgeRgb: [255, 70, 30],
-            sunTopRgb: [255, 238, 120],
-            sunBottomRgb: [255, 18, 0],
-            obstacleRgb: [255, 140, 20]
-        },
-        {
             kind: 'EMERALD_MATRIX',
-            name: 'STREFA 4: EMERALD MATRIX',
+            name: 'STREFA 5: EMERALD MATRIX',
             length: 4000, // Poziom 4: Cyfrowa Matryca Kodu, tarasy danych, Acid Synthwave i Boss VIPER-IV
+            bossTier: 5,
             skyTopRgb: [1, 10, 8],
             skyMidRgb: [4, 32, 24],
             skyHorizonRgb: [0, 215, 130],
@@ -128,30 +113,10 @@
             obstacleRgb: [255, 75, 45]
         },
         {
-            kind: 'ASTRAL_VOID',
-            name: 'STREFA 5: ASTRAL VOID',
-            length: 4500, // Poziom 5: Horyzont Osobliwości, złoto-fioletowa otchłań i Finałowy Boss CHRONOS PRIME
-            skyTopRgb: [3, 2, 14],
-            skyMidRgb: [18, 8, 50],
-            skyHorizonRgb: [255, 195, 55],
-            fogRgb: [14, 7, 36],
-            sunLightRgb: [255, 220, 140],
-            specRgb: [255, 250, 220],
-            ambientRgb: [22, 14, 58],
-            bounceRgb: [120, 215, 255],
-            terrainBaseRgb: [24, 14, 58],
-            roadDeckRgb: [9, 5, 24],
-            gridRgb: [255, 205, 65],
-            mountainEdgeRgb: [130, 225, 255],
-            sunTopRgb: [255, 248, 190],
-            sunBottomRgb: [148, 55, 255],
-            obstacleRgb: [255, 95, 55]
-        },
-        // QUANTUM GRID — przeniesiony z indeksu 0 na koniec szybkiej listy; docelowo Slot 6.
-        {
             kind: 'QUANTUM_GRID',
             name: 'QUANTUM GRID',
             length: 4200,
+            bossTier: 7,
             skyTopRgb: [3, 4, 18],
             skyMidRgb: [12, 10, 58],
             skyHorizonRgb: [142, 72, 255],
@@ -167,18 +132,60 @@
             sunTopRgb: [225, 210, 255],
             sunBottomRgb: [88, 48, 210],
             obstacleRgb: [160, 90, 255]
+        },
+        {
+            kind: 'POLICE_LOCKDOWN',
+            name: 'POLICE LOCKDOWN',
+            length: 4300,
+            bossTier: 0,
+            skyTopRgb: [2, 8, 24],
+            skyMidRgb: [9, 18, 45],
+            skyHorizonRgb: [72, 105, 155],
+            fogRgb: [8, 16, 32],
+            sunLightRgb: [105, 190, 255],
+            specRgb: [220, 238, 255],
+            ambientRgb: [12, 24, 48],
+            bounceRgb: [70, 170, 255],
+            terrainBaseRgb: [18, 26, 38],
+            roadDeckRgb: [6, 10, 18],
+            gridRgb: [70, 180, 255],
+            mountainEdgeRgb: [95, 120, 150],
+            sunTopRgb: [235, 245, 255],
+            sunBottomRgb: [40, 110, 180],
+            obstacleRgb: [255, 70, 45]
+        },
+        {
+            kind: 'ASTRAL_VOID',
+            name: 'STREFA 8: ASTRAL VOID',
+            length: 4500, // Finał cyklu: Horyzont Osobliwości i Boss CHRONOS PRIME
+            bossTier: 6,
+            skyTopRgb: [3, 2, 14],
+            skyMidRgb: [18, 8, 50],
+            skyHorizonRgb: [255, 195, 55],
+            fogRgb: [14, 7, 36],
+            sunLightRgb: [255, 220, 140],
+            specRgb: [255, 250, 220],
+            ambientRgb: [22, 14, 58],
+            bounceRgb: [120, 215, 255],
+            terrainBaseRgb: [24, 14, 58],
+            roadDeckRgb: [9, 5, 24],
+            gridRgb: [255, 205, 65],
+            mountainEdgeRgb: [130, 225, 255],
+            sunTopRgb: [255, 248, 190],
+            sunBottomRgb: [148, 55, 255],
+            obstacleRgb: [255, 95, 55]
         }
     ];
 
     const SECTOR_MECHANIC_TAGS = [
-        'SKANERY POLICYJNE & STREFY PRZEGRZANIA',
         'DRONY SKARBCOWE (KONWOJE ZŁOTA)',
         'BARIERY LASEROWE & SKANERY POLICYJNE',
-        'REAKTORY ŁAŃCUCHOWE & GEJZERY SŁONECZNE',
         'REAKCJE ŁAŃCUCHOWE & RYTMICZNE GEJZERY',
+        'REAKTORY ŁAŃCUCHOWE & GEJZERY SŁONECZNE',
         'BRAMY PRZENIKANIA FAZOWEGO & BLOKI GLITCH',
+        'BRAMY FAZOWE & BLOKI KWANTOWE',
+        'SKANERY POLICYJNE & STREFY PRZEGRZANIA',
         'STUDNIE GRAWITACYJNE & METEORYTY ASTRALNE',
-        'BRAMY FAZOWE & BLOKI KWANTOWE'
     ];
 
     function getSectorMechanicTag(idx) {
@@ -1128,7 +1135,7 @@
         }
 
         if (state.matrixBlend > 0.005) {
-            // Sektor 4 (Emerald Matrix): Schodkowe, skwantowane tarasy cyfrowych bloków danych
+            // Sektor 5 (Emerald Matrix): Schodkowe, skwantowane tarasy cyfrowych bloków danych
             const qHash = Math.abs(Math.sin(Math.floor(rowIdx * 0.5) * 17.13 + colIdx * 41.7 + side * 11.3));
             const stepTier = 1 + Math.floor(qHash * 4);
             const matrixBase = [0, 72, 165, 240][colIdx] || 120;
@@ -1137,7 +1144,7 @@
         }
 
         if (state.voidBlend > 0.005) {
-            // Sektor 5 (Astral Void): Strzeliste monolity osobliwości z gwiezdnymi dolinami
+            // Sektor 8 (Astral Void): Strzeliste monolity osobliwości z gwiezdnymi dolinami
             const astralWave = Math.abs(Math.cos(rowIdx * 0.68 - colIdx * 1.85 + side * 2.3));
             const astralBase = [0, 145, 360, 520][colIdx] || 200;
             const voidH = Math.max(18, astralBase * (0.32 + Math.pow(astralWave, 1.35) * 0.98));
@@ -2454,7 +2461,7 @@
     }
 
     function spawnSectorBoss() {
-        const tier = state.zoneIndex % ZONES.length; // 0 Police, 1 Outrun, 2 Cyber, 3 Solar, 4 Crimson, 5 Emerald, 6 Astral, 7 Quantum
+        const tier = ZONES[state.zoneIndex % ZONES.length].bossTier;
         const cycleMult = 1 + (state.cycle - 1) * 0.45;
         const isOverlord = bossHasWingGenerators(tier);
         boss.active = true;
@@ -3058,7 +3065,7 @@
             }
         }
 
-        const isFinalCycleBoss = getZoneKind(defeatedTier) === 'ASTRAL_VOID';
+        const isFinalCycleBoss = getZoneKind(prevZoneIdx) === 'ASTRAL_VOID';
         camera.shake = isFinalCycleBoss ? 24 : 16;
         state.flashAlpha = isFinalCycleBoss ? 0.48 : 0.32;
         state.flashColor = isFinalCycleBoss ? '#ffcc00' : '#00ff88';
@@ -3432,7 +3439,7 @@
     function spawnSectorSignatureSetPiece(lvl, spawnRelZ) {
         const baseAbsZ = state.worldZ + spawnRelZ;
 
-        if (lvl === 0) {
+        if (lvl === 6) {
             // POLICE LOCKDOWN: skanery policyjne i strefy przegrzania.
             state.metroMechToggle = ((state.metroMechToggle || 0) + 1) % 2;
             if (state.metroMechToggle === 1) {
@@ -3449,7 +3456,7 @@
             return 540;
         }
 
-        if (lvl === 7) {
+        if (lvl === 5) {
             // QUANTUM GRID: brama fazowa i rytmiczne bloki glitch.
             const entryX = [-180, 0, 180][Math.floor(Math.random() * 3)];
             const gateZ = baseAbsZ - 170;
@@ -3471,7 +3478,7 @@
             return 720;
         }
 
-        if (lvl === 1) {
+        if (lvl === 0) {
             // SEKTOR 1 (OUTRUN SUNSET): Opancerzony Dron Skarbcowy (Konwój Złota)
             const alreadyActive = entities.some(e => e.kind === 'VAULT_DRONE');
             if (alreadyActive) return 0;
@@ -3495,7 +3502,7 @@
             return 380;
         }
 
-        if (lvl === 2) {
+        if (lvl === 1) {
             // SEKTOR 2 (CYBER METROPOLIS): Bariera Laserowa (2 emitery) LUB Policyjny Reflektor Skanujący
             state.metroMechToggle = ((state.metroMechToggle || 0) + 1) % 2;
             if (state.metroMechToggle === 1) {
@@ -3646,7 +3653,7 @@
             }
         }
 
-        if (lvl === 4) {
+        if (lvl === 2) {
             // STREFA 3 (CRIMSON CORE): rytmiczne gejzery i klaster Reaktorów Łańcuchowych.
             const gLanes = [-180, 180];
             for (let g=0; g<gLanes.length; g++) {
@@ -3656,8 +3663,8 @@
             return 520;
         }
 
-        if (lvl === 5) {
-            // STREFA 4 (EMERALD MATRIX): Brama Przenikania Fazowego (Ghost Mode) przed ścianą zapór Firewall!
+        if (lvl === 4) {
+            // STREFA 5 (EMERALD MATRIX): Brama Przenikania Fazowego (Ghost Mode) przed ścianą zapór Firewall!
             const entryX = [-180, 0, 180][Math.floor(Math.random() * 3)];
             const gateZ = baseAbsZ - 170;
 
@@ -3715,8 +3722,8 @@
             return 720;
         }
 
-        if (lvl === 6) {
-        // STREFA 5 (ASTRAL VOID): Studnia Grawitacyjna LUB Deszcz Skośnych Meteorytów Astralnych
+        if (lvl === 7) {
+        // STREFA 8 (ASTRAL VOID): Studnia Grawitacyjna LUB Deszcz Skośnych Meteorytów Astralnych
         state.voidMechToggle = ((state.voidMechToggle || 0) + 1) % 2;
         if (state.voidMechToggle === 1) {
             const wellSide = Math.random() < 0.5 ? -1 : 1;
@@ -3789,7 +3796,7 @@
             }
         }
 
-        // Unikalne mechaniki dla każdego z 5 sektorów (co 4-5 fal, poza walką z Bossem)
+        // Unikalne mechaniki sektorów (co 4-5 fal, poza walką z Bossem)
         if (!boss.active && state.countdownTimer <= 0 && state.warpTransitionTimer <= 0) {
             state.mechanicWaveCooldown--;
             if (state.mechanicWaveCooldown <= 0 && (state.nextZoneDistance - state.distance) > 220) {
@@ -3878,11 +3885,11 @@
             else if (rollType > 0.30) type = 'SPIKED';
 
             const baseDestructible = (type === 'CRYSTAL_BARRIER' || type === 'SPIKED');
-            // Sektor 3: część zielonych kryształów to wybuchowe Reaktory Łańcuchowe; Sektor 4: część brył to rytmiczne Bloki Glitch!
+            // Sektor 3: Crimson reactors; Sector 4: Solar reactors; Sectors 5-6: rhythm-synced Glitch blocks.
             const isChainReactor = lvl === 3
                 ? (baseDestructible && i < 2 && obstacleCount >= 2 && Math.random() < 0.72)
-                : ((lvl === 4) && baseDestructible && i === 0 && obstacleCount >= 2 && Math.random() < 0.55);
-            const isGlitch = ((lvl === 5 || lvl === 7) && i === 0 && Math.random() < 0.52);
+                : ((lvl === 2) && baseDestructible && i === 0 && obstacleCount >= 2 && Math.random() < 0.55);
+            const isGlitch = ((lvl === 4 || lvl === 5) && i === 0 && Math.random() < 0.52);
             const destructible = isGlitch ? true : baseDestructible;
             entities.push({
                 kind: 'OBSTACLE',
@@ -4213,10 +4220,10 @@
         const targetCore = curZoneMod === 2 ? 1 : 0;
         state.coreBlend += (targetCore - state.coreBlend) * Math.min(1, dt * 1.25);
 
-        const targetMatrix = curZoneMod === 3 ? 1 : 0;
+        const targetMatrix = curZoneMod === 4 ? 1 : 0;
         state.matrixBlend += (targetMatrix - state.matrixBlend) * Math.min(1, dt * 1.25);
 
-        const targetVoid = curZoneMod === 4 ? 1 : 0;
+        const targetVoid = curZoneMod === 7 ? 1 : 0;
         state.voidBlend += (targetVoid - state.voidBlend) * Math.min(1, dt * 1.25);
 
         if (camera.shake > 0) {
@@ -4510,7 +4517,7 @@
         const maxDriftVel = maxSteerSpeed * 0.22;
         const driftVel = clamp(-curvature * state.speed * 135, -maxDriftVel, maxDriftVel);
 
-        // Sektor 5 (ASTRAL VOID): Przyciąganie boczne aktywnych Studni Grawitacyjnych (TURBO neutralizuje przyciąganie!)
+        // Sektor 8 (ASTRAL VOID): Przyciąganie boczne aktywnych Studni Grawitacyjnych (TURBO neutralizuje przyciąganie!)
         let gravityVel = 0;
         state.inGravityField = false;
         if (!state.turboActive && player.alive) {
@@ -4652,7 +4659,7 @@
                 e.y = 165 + (30 - 165) * Math.min(1, prog);
             }
 
-            // Sektor 4: Rytmiczne przełączanie stanu Bloków Glitch co 2 ćwierćnuty (zielony = wrażliwy, czerwony = zapora)
+            // Sektory 5-6: Rytmiczne przełączanie stanu Bloków Glitch co 2 ćwierćnuty (zielony = wrażliwy, czerwony = zapora)
             if (e.kind === 'OBSTACLE' && e.isGlitch) {
                 const glitchOpen = (Math.floor(((audio.quarterBeat || 0) + (e.beatOffset || 0)) / 2) % 2) === 0;
                 e.destructible = glitchOpen;
@@ -5168,7 +5175,7 @@
                     continue;
                 }
 
-                // 3) Sektor 5: Zestrzelenie Skośnego Meteorytu Astralnego w locie za podwójne kredyty!
+                // 3) Sektor 8: Zestrzelenie Skośnego Meteorytu Astralnego w locie za podwójne kredyty!
                 if (e.kind === 'ASTRAL_METEOR') {
                     if (e.absZ >= bolt.prevAbsZ - 46 && e.absZ <= bolt.absZ + 46) {
                         if (Math.abs(bolt.laneX - e.x) <= e.radius + 32 && Math.abs(bolt.heightY - e.y) <= 135) {
@@ -5494,7 +5501,7 @@
 
         const remMeters = Math.max(0, Math.ceil(state.nextZoneDistance - state.distance));
         const zMod = state.zoneIndex % ZONES.length;
-        const bossTitleShort = zMod === 4 ? '☠ CHRONOS' : (zMod === 3 ? '⚠ VIPER' : (zMod === 2 ? '⚠ OMEGA' : '☠ BOSS'));
+        const bossTitleShort = zMod === 7 ? '☠ CHRONOS' : (zMod === 4 ? '⚠ VIPER' : (zMod === 2 ? '⚠ OMEGA' : '☠ BOSS'));
         const bossTag = boss.active ? `[${bossTitleShort} • WALKA!]` : `[${bossTitleShort} • ${remMeters} m]`;
         if (hudCache.bpBoss !== bossTag) { hudCache.bpBoss = bossTag; ui.bpBossLabel.textContent = bossTag; }
 
@@ -6043,7 +6050,7 @@
             ctx.restore();
         }
 
-        // POZIOM 4 (EMERALD MATRIX): Holograficzna Cybersfera Matrycy z kaskadami kodu na horyzoncie!
+        // POZIOM 5 (EMERALD MATRIX): Holograficzna Cybersfera Matrycy z kaskadami kodu na horyzoncie!
         if (state.matrixBlend > 0.01) {
             ctx.save();
             ctx.globalAlpha = state.matrixBlend;
@@ -6094,7 +6101,7 @@
             ctx.restore();
         }
 
-        // POZIOM 5 (ASTRAL VOID): Supermasywna Czarna Dziura z dyskiem akrecyjnym na horyzoncie!
+        // POZIOM 8 (ASTRAL VOID): Supermasywna Czarna Dziura z dyskiem akrecyjnym na horyzoncie!
         if (state.voidBlend > 0.01) {
             ctx.save();
             ctx.globalAlpha = state.voidBlend;
@@ -7767,7 +7774,7 @@
         const lvl = (e.lvl !== undefined ? e.lvl : state.zoneIndex) % ZONES.length;
         const flashMix = e.hitFlash || 0;
 
-        // Spójny język taktyczny we wszystkich 5 sektorach: Grafit+Czerwień = Pancerz, Szmaragd = Reaktor!
+        // Spójny język taktyczny we wszystkich 8 sektorach: Grafit+Czerwień = Pancerz, Szmaragd = Reaktor!
         const glitchOpen = (e.isGlitch && e.destructible);
         const glitchLocked = (e.isGlitch && !e.destructible);
         const armorCracked = (!e.destructible && e.armorHp !== undefined && e.armorHp < 3);
@@ -7797,7 +7804,7 @@
             frameToWorld(entFrame, e.x,        0.65,  padR)
         ], e.destructible ? 'rgba(0, 44, 24, 0.72)' : 'rgba(5, 4, 14, 0.78)',
            e.destructible ? 'rgba(0, 255, 136, 0.65)' : (armorCracked ? 'rgba(255, 195, 50, 0.8)' : 'rgba(255, 68, 25, 0.55)'), 1.1, 38, false, true);
-        if (lvl === 0) {
+        if (lvl === 6) {
             const outerR = padR * 1.16;
             pushFlatFace([
                 frameToWorld(entFrame, e.x - outerR, 0.72, 0),
@@ -7814,7 +7821,7 @@
         }
 
         if (e.type === 'MONOLITH') {
-            if (lvl === 0) {
+            if (lvl === 6) {
                 // POLICE LOCKDOWN: grafitowy, spiczasty blok policyjnej bariery.
                 emitPrismSection(e.x, 0, 38,38,0,10,10,178,6,0.12,[18,28,46],[70,180,255],[255,110,70],obsOpts,zone,184);
                 emitPrismSection(e.x,0,10,10,178,24,24,218,6,-0.12,[42,52,68],[255,70,45],[255,230,180],crystalBarrierOpts,zone,224);
@@ -7842,18 +7849,18 @@
                 emitPrismSection(e.x, 0, 48, 48, 0, 17, 17, 92, 6, 0, armorDark, armorLight, armorWarnEdge, obsOpts, zone, null);
                 emitPrismSection(e.x, 0, 17, 17, 92, 44, 44, 158, 6, 0, [195, 42, 18], armorDark, [255, 140, 40], obsOpts, zone, 188);
             } else if (getZoneKind(lvl) === 'EMERALD_MATRIX') {
-                // SEKTOR 4 (EMERALD MATRIX): Trójblokowa Kolumna Zapory Sieciowej (Firewall Stack - skręcone bloki pancerne)
+                // SEKTOR 5 (EMERALD MATRIX): Trójblokowa Kolumna Zapory Sieciowej (Firewall Stack - skręcone bloki pancerne)
                 emitPrismSection(e.x, 0, 46, 46, 0,   46, 46, 58,  4, 0.2, armorDark, armorLight, armorSteelEdge, obsOpts, zone, 60);
                 emitPrismSection(e.x, 0, 40, 40, 62,  40, 40, 120, 4, 0.98, [185, 38, 22], armorDark, armorWarnEdge, obsOpts, zone, 122);
                 emitPrismSection(e.x, 0, 34, 34, 124, 28, 28, 178, 4, 0.2, armorLight, armorDark, armorWarnEdge, obsOpts, zone, 188);
             } else {
-                // SEKTOR 5 (ASTRAL VOID): Sześcioboczna Cytadela Obsydianowa z Lewitującą Koroną Osobliwości
+                // SEKTOR 8 (ASTRAL VOID): Sześcioboczna Cytadela Obsydianowa z Lewitującą Koroną Osobliwości
                 emitPrismSection(e.x, 0, 48, 48, 0,   26, 26, 134, 6, 0.5, armorDark, armorLight, armorSteelEdge, obsOpts, zone, 142);
                 const floatY = 152 + Math.sin(state.worldZ * 0.012 + e.phase) * 5;
                 emitPrismSection(e.x, 0, 36, 36, floatY, 10, 10, floatY + 34, 6, -state.worldZ * 0.008, [220, 58, 24], [255, 145, 35], [255, 220, 110], crystalBarrierOpts, zone, floatY + 38);
             }
         } else if (e.type === 'SLIDER') {
-            if (lvl === 0) {
+            if (lvl === 6) {
                 emitPrismSection(e.x,0,68,18,8,48,8,76,6,0.12,[18,28,46],[70,180,255],[255,110,70],obsOpts,zone,82);
             } else if (getZoneKind(lvl) === 'QUANTUM_GRID') {
                 // QUANTUM GRID: latająca płytka rombów i cybernetyczna siatka.
@@ -7884,12 +7891,12 @@
                 emitPrismSection(e.x, 0, 24, 24, 14, 68, 68, 46, 6, sawSpin, armorDark, [215, 45, 20], armorWarnEdge, obsOpts, zone, null);
                 emitPrismSection(e.x, 0, 68, 68, 46, 22, 22, 80, 6, sawSpin, [215, 45, 20], armorLight, [255, 190, 80], obsOpts, zone, 88);
             } else if (getZoneKind(lvl) === 'EMERALD_MATRIX') {
-                // SEKTOR 4 (EMERALD MATRIX): Dwuostrzowy Strażnik Skanujący (Twin-Blade Firewall Drone)
+                // SEKTOR 5 (EMERALD MATRIX): Dwuostrzowy Strażnik Skanujący (Twin-Blade Firewall Drone)
                 emitPrismSection(e.x, 0, 66, 20, 14, 52, 16, 34, 4, 0, armorDark, armorLight, armorWarnEdge, obsOpts, zone, 36);
                 emitPrismSection(e.x, 0, 66, 20, 56, 52, 16, 78, 4, 0, armorLight, armorDark, armorWarnEdge, obsOpts, zone, 82);
                 emitPrismSection(e.x, 0, 22, 22, 34, 22, 22, 58, 4, state.worldZ * 0.015, [235, 58, 20], [255, 120, 30], [255, 220, 120], crystalBarrierOpts, zone, null);
             } else {
-                // SEKTOR 5 (ASTRAL VOID): Wahadło Osobliwości (dyski ciemnej materii + pierścień ostrzegawczy)
+                // SEKTOR 8 (ASTRAL VOID): Wahadło Osobliwości (dyski ciemnej materii + pierścień ostrzegawczy)
                 const orbSpin = state.worldZ * 0.01 + e.phase;
                 emitPrismSection(e.x, 0, 14, 14, 12, 46, 46, 50, 6, orbSpin, armorDark, armorLight, armorSteelEdge, obsOpts, zone, null);
                 emitPrismSection(e.x, 0, 46, 46, 50, 14, 14, 88, 6, orbSpin, armorLight, armorDark, armorWarnEdge, obsOpts, zone, 92);
@@ -7901,7 +7908,7 @@
                 ], 'rgba(255, 78, 28, 0.9)', '#ffe082', 1.0, -2, true, true);
             }
         } else if (e.type === 'CRYSTAL_BARRIER') {
-            if (lvl === 0) {
+            if (lvl === 6) {
                 emitPrismSection(e.x-24,0,14,14,0,8,8,150,4,0.2,[18,28,46],[70,180,255],[255,110,70],crystalBarrierOpts,zone,158);
                 emitPrismSection(e.x+24,0,14,14,0,8,8,150,4,-0.2,[18,28,46],[255,70,45],[255,230,180],crystalBarrierOpts,zone,158);
             } else if (getZoneKind(lvl) === 'QUANTUM_GRID') {
@@ -7933,7 +7940,7 @@
                 const eyeY = 68 + Math.sin(state.worldZ * 0.015 + e.phase) * 7;
                 emitPrismSection(e.x, 0, 2, 2, eyeY - 18, 15, 15, eyeY, 4, state.worldZ * 0.01, emBright, [180, 255, 220], [255, 255, 255], crystalBarrierOpts, zone, eyeY + 18);
             } else if (getZoneKind(lvl) === 'EMERALD_MATRIX') {
-                // SEKTOR 4 (EMERALD MATRIX): Hiper-Sześcian Matrycy z 2 satelitami bitowymi
+                // SEKTOR 5 (EMERALD MATRIX): Hiper-Sześcian Matrycy z 2 satelitami bitowymi
                 const mSp = state.worldZ * 0.008 + e.phase;
                 emitPrismSection(e.x, 0, 28, 28, 36, 28, 28, 92, 4, mSp, emDark, emBright, emEdge, crystalBarrierOpts, zone, 108);
                 const satX = Math.cos(mSp * 1.4) * 34;
@@ -7941,7 +7948,7 @@
                 emitPrismSection(e.x - satX, -satZ, 11, 11, 18, 11, 11, 44, 4, -mSp, emBright, emDark, [255, 255, 255], crystalBarrierOpts, zone, 50);
                 emitPrismSection(e.x + satX,  satZ, 11, 11, 84, 11, 11, 110, 4, -mSp, emBright, emDark, [255, 255, 255], crystalBarrierOpts, zone, 116);
             } else {
-                // SEKTOR 5 (ASTRAL VOID): Gwiezdny Pryzmat Sześcioboczny z aureolą
+                // SEKTOR 8 (ASTRAL VOID): Gwiezdny Pryzmat Sześcioboczny z aureolą
                 emitPrismSection(e.x, 0, 8, 8, 6, 30, 30, 72, 6, e.phase, emDark, emBright, emEdge, crystalBarrierOpts, zone, 140);
                 const rIn = 38, rOut = 46;
                 for (let k = 0; k < 6; k += 2) {
@@ -7958,7 +7965,7 @@
         } else {
             // SPIKED (Lewitujące Miny / Reaktory Plazmowe)
             const hC = 62 + Math.sin(e.rot * 1.8) * 6;
-            if (lvl === 0) {
+            if (getZoneKind(lvl) === 'QUANTUM_GRID') {
                 // QUANTUM GRID: wirujący kwantowy romb z czterema ostro zakończonymi węzłami.
                 emitPrismSection(e.x,0,14,14,hC-34,14,14,hC+34,4,-e.rot,[24,18,74],[130,95,255],[215,185,255],crystalBarrierOpts,zone,hC+40);
                 for(let k=0;k<4;k++){
@@ -7980,7 +7987,7 @@
                     pushShadedFace([bL, tip, bR], emBright, emEdge, crystalBarrierOpts, zone);
                     pushShadedFace([bR, tip, bB], emDark, emEdge, crystalBarrierOpts, zone);
                 }
-            } else if (lvl === 1) {
+            } else if (lvl === 0) {
                 // SEKTOR 2: Żyroskopowy Rdzeń AI
                 emitPrismSection(e.x, 0, 20, 20, hC - 18, 20, 20, hC + 18, 4, e.rot, emDark, emBright, emEdge, crystalBarrierOpts, zone, hC + 22);
                 const rIn = 36, rOut = 44;
@@ -8000,7 +8007,7 @@
                         frameToWorld(entFrame, e.x + Math.cos(a1) * rIn,  hC, Math.sin(a1) * rIn)
                     ], 'rgba(0, 243, 200, 0.78)', '#ffffff', 0.9, -2, true, true);
                 }
-            } else if (lvl === 2) {
+            } else if (lvl === 1) {
                 // SEKTOR 3: Podwójny Czworościan Gwiaździsty (Merkaba)
                 emitPrismSection(e.x, 0, 44, 44, hC - 26, 4, 4, hC + 44, 3, e.rot * 1.3, emDark, emBright, emEdge, crystalBarrierOpts, zone, null);
                 emitPrismSection(e.x, 0, 4, 4, hC - 44, 44, 44, hC + 26, 3, -e.rot * 1.3 + 1.05, emBright, emDark, [235, 255, 245], crystalBarrierOpts, zone, hC + 30);
@@ -8009,7 +8016,7 @@
                 emitPrismSection(e.x,0,44,44,hC-26,4,4,hC+44,3,e.rot*1.3,[85,18,12],[255,150,30],[255,220,120],crystalBarrierOpts,zone,null);
                 emitPrismSection(e.x,0,4,4,hC-44,44,44,hC+26,3,-e.rot*1.3+1.05,[255,130,24],[110,20,12],[255,245,180],crystalBarrierOpts,zone,hC+30);
             } else if (getZoneKind(lvl) === 'EMERALD_MATRIX') {
-                // STREFA 4 (EMERALD MATRIX): Wirujący Wirus Shuriken 4-ramienny
+                // STREFA 5 (EMERALD MATRIX): Wirujący Wirus Shuriken 4-ramienny
                 emitPrismSection(e.x, 0, 14, 14, hC - 32, 14, 14, hC + 32, 4, -e.rot, emDark, emBright, emEdge, crystalBarrierOpts, zone, hC + 38);
                 for (let k = 0; k < 4; k++) {
                     const a = e.rot * 1.8 + k * Math.PI * 0.5;
@@ -8019,7 +8026,7 @@
                     pushShadedFace([p0, p1, p2], emBright, [230, 255, 240], crystalBarrierOpts, zone);
                 }
             } else {
-                // SEKTOR 5 (ASTRAL VOID): Pulsar Supernowej (smukły dwustożek + krzyżujące się pierścienie)
+                // SEKTOR 8 (ASTRAL VOID): Pulsar Supernowej (smukły dwustożek + krzyżujące się pierścienie)
                 emitPrismSection(e.x, 0, 3, 3, hC - 46, 26, 26, hC, 6, e.rot, emDark, emBright, emEdge, crystalBarrierOpts, zone, hC + 46);
                 const rA = 42;
                 for (let k = 0; k < 4; k++) {
@@ -8083,7 +8090,7 @@
             }
         };
 
-        // W Strefie 4 (EMERALD MATRIX): Heksagonalna Brama Danych (Matrix Hex-Portal)
+        // W Strefie 5 (EMERALD MATRIX): Heksagonalna Brama Danych (Matrix Hex-Portal)
         if (e.archStyle === 'MATRIX_GATE') {
             const pIn = ROAD_HALF_WIDTH + 10;
             const pOut = ROAD_HALF_WIDTH + 72;
@@ -8111,7 +8118,7 @@
             return;
         }
 
-        // W Strefie 5 (ASTRAL VOID): Królewska Korona Astralna (Astral Crown Spire)
+        // W Strefie 8 (ASTRAL VOID): Królewska Korona Astralna (Astral Crown Spire)
         if (e.archStyle === 'ASTRAL_CROWN') {
             const pIn = ROAD_HALF_WIDTH + 14;
             const pOut = ROAD_HALF_WIDTH + 86;

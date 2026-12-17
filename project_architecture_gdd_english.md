@@ -46,33 +46,35 @@ The game operates on a finite state machine:
 
 ---
 
-## 4. 5-Sector Campaign & Unique Mechanics (`ZONES` in `game.js`)
+## 4. 8-Sector Campaign & Unique Mechanics (`ZONES` in `game.js`)
 
-### Quick-test sector: `POLICE LOCKDOWN`
-* **Status:** Tymczasowo ustawiony jako pierwszy wpis (`ZONES[0]`); docelowo Slot 7 kampanii 10 sektorów.
+**Campaign order:** OUTRUN SUNSET → CYBER METROPOLIS → CRIMSON CORE → SOLAR FLARE → EMERALD MATRIX → QUANTUM GRID → POLICE LOCKDOWN → ASTRAL VOID.
+
+### Sector 7: `POLICE LOCKDOWN`
+* **Status:** `ZONES[6]`; Slot 7 in the current 8-sector campaign.
 * **Aesthetics:** Ciemny granat/grafit z błękitnymi sygnaturami i ostrzegawczą czerwienią/pomarańczem; ostre policyjne pryzmaty i skanery bez `ctx.shadowBlur`.
 * **Mechanics:** Skanery Policyjne i Laserowe Bariery, plus lokalne strefy przegrzania po kolizjach/trafieniach.
 * **Audio:** Nowa twarda baza pościgowa 138 BPM, zsynchronizowana z `quarterBeat`, z zachowanymi warstwami `shaker/counterpoint/shimmer`.
 
-### Quick-test reskin: `SOLAR FLARE`
-* **Status:** Przeniesiony na `ZONES[3]` (Slot 4) w układzie kampanii z szybkim testem QUANTUM GRID na `ZONES[0]`.
+### Sector 4 reskin: `SOLAR FLARE`
+* **Status:** `ZONES[3]` (Slot 4).
 * **Aesthetics & Audio:** Dark gold, deep brown and warm amber palette with high contrast. The sector uses the CRIMSON CORE Reactors/Geysers mechanic, a 138 BPM reactive soundtrack and sharper/slimmer procedural geometry.
 * **Visual finish:** The horizon includes a gold synthwave sun with horizontal cutouts and a serrated amber corona. Obstacles use slim solar prisms, spiked pylons and double warm outlines; geysers render as narrow golden light columns with coronal bursts.
 * **Unique Mechanic — Solar Chain Reactors:** Compact unstable crystal reactors trigger chain explosions across neighboring obstacles. Slim gold monoliths and sharp wedge barriers replace the heavier Crimson Core silhouettes.
 * **Unique Mechanic — Solar Geysers:** Vertical amber flare pillars and warning bubbles remain synchronized to `audio.quarterBeat`.
-* **Boss 3 — `FLARE-0`:** Dedicated gold/amber Solar Boss variant with a bright core and narrow flaring wing modules.
+* **Boss — `FLARE-0`:** Dedicated gold/amber Solar Boss variant with a bright core and narrow flaring wing modules.
 
-### Quick-test reskin: `QUANTUM GRID`
-* **Status:** Przeniesiony na koniec tablicy (`ZONES[7]`); docelowo zarezerwowany dla Slotu 6 w kampanii 10 sektorów.
+### Sector 6 reskin: `QUANTUM GRID`
+* **Status:** `ZONES[5]` (Slot 6).
 * **Aesthetics & Audio:** Głęboki kobalt i ciemny fiolet z jasnymi akcentami cyjanu i magentowej purpury. W tle horyzontu widoczna jest cyfrowa brama z rombową siatką.
 * **Unique Mechanic — Quantum Phase Gates:** Bramy aktywują fazowy tryb przenikania i współpracują z szybkimi blokami Glitch ustawianymi na quarter-beat.
 * **Unique Mechanic — Quantum Glitch Blocks:** Przeszkody są rombami/sześcianami w siatce, przełączającymi stan otwarty i zaszyfrowany wraz z pulsem utworu.
 * **Audio:** 140 BPM, baza EMERALD MATRIX z ostrzejszym filtrem, przebiegami kwadratowymi i krótszymi obwiedniami.
 
-After clearing Sector 5, `state.cycle` increments (`CYKL 2`, `CYKL 3`...) and the campaign loops back to Sector 1 with increased obstacle/Boss durability (while keeping base cruising speed constant).
+After clearing Sector 8 (`ASTRAL VOID`), `state.cycle` increments (`CYKL 2`, `CYKL 3`...) and the campaign loops back to Sector 1 with increased obstacle/Boss durability (while keeping base cruising speed constant).
 
 ### Sector 1: `OUTRUN SUNSET`
-* **Aesthetics & Audio:** Classic OutRun sunset (magenta/cyan/orange), 124 BPM.
+* **Aesthetics & Audio:** Classic OutRun sunset (magenta/cyan/orange), 118 BPM.
 * **Unique Mechanic — Vault Drones (UI: `💰 SKARBIEC`):** Armored gold convoy drones weaving ahead of the player at `66%` of player cruising speed. Each plasma hit spills collectible gold coins onto the track (`+8 ₵`), and destroying the drone awards a jackpot (`+65 ₵ × cycle`).
 * **Boss 1:** Sector 1 Guardian (standard projectile volleys and lane shifts).
 
@@ -86,19 +88,19 @@ After clearing Sector 5, `state.cycle` increments (`CYKL 2`, `CYKL 3`...) and th
 * **Aesthetics & Audio:** Volcanic core (crimson/ember/lava fissures), 132 BPM.
 * **Unique Mechanic A — Chain-Reaction Reactors (UI: `💥 ŁAŃCUCH`):** Shooting an unstable crystal triggers a shockwave that destroys all nearby obstacles (including gray armored monoliths) for bonus credits.
 * **Unique Mechanic B — Beat-Synced Magma Geysers:** Synchronized to `audio.quarterBeat`. Dormant/safe for 2 beats, flashing warning on beat 3, erupting into a vertical fire pillar on beat 4.
-* **Boss 3:** `OMEGA-III` (multi-module dreadnought with destructible wing generators).
+* **Boss:** `OMEGA-III` (multi-module dreadnought with destructible wing generators).
 
-### Sector 4: `EMERALD MATRIX`
+### Sector 5: `EMERALD MATRIX`
 * **Aesthetics & Audio:** Digital matrix (emerald green/black/Cybersphere), 132 BPM Acid/Goa Synthwave with a `303` bassline.
 * **Unique Mechanic A — Phase-Shift Gates (UI: `🌀 BRAMA FAZOWA`):** Flying through a gate activates **Matrix Ghost Mode (`state.phaseShiftTimer`)** for `2.6s` — the ship turns translucent, gains a slight speed boost, and passes collision-free through *Firewall* walls and obstacles, earning bonus score and `+10 ₵` per phased object.
 * **Unique Mechanic B — Beat-Synced Glitch Blocks:** Toggle every 2 quarter-beats in sync with the `303` bassline between **open/vulnerable (green)** and **armored/encrypted (red)**.
-* **Boss 4:** `VIPER-IV • FANTOM MATRYCY` (agile interceptor performing double lane-dashes).
+* **Boss:** `VIPER-IV • FANTOM MATRYCY` (agile interceptor performing double lane-dashes).
 
-### Sector 5: `ASTRAL VOID` (Cycle Finale)
+### Sector 8: `ASTRAL VOID` (Cycle Finale)
 * **Aesthetics & Audio:** Cosmic void (gold/violet/Black Hole with accretion disk), 136 BPM Space-Synthwave.
 * **Unique Mechanic A — Gravity Wells (UI: `🌀 WIR GRAWITACJI`):** Lateral mini-singularities pulling the ship sideways. Counter-steering out of the pull awards a **Gravity Assist** (`+30 ₵`, `+18%` Turbo); activating `TURBO` negates gravitational pull completely.
 * **Unique Mechanic B — Astral Meteors:** Fall diagonally from the sky toward a marked target ring on the asphalt; shooting a meteor mid-air awards `+22 ₵`.
-* **Boss 5:** `CHRONOS PRIME • WŁADCA OSOBLIWOŚCI` (3-module final boss protected by orbiting Spacetime Pylons).
+* **Cycle Finale Boss:** `CHRONOS PRIME • WŁADCA OSOBLIWOŚCI` (3-module final boss protected by orbiting Spacetime Pylons).
 
 ---
 

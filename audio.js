@@ -241,11 +241,11 @@ class SynthwaveAudio {
         let targetFreq = this.turboMode
             ? 5400
             : (1250 + comboBoost + speedBoost + bossBoost + buildUpFactor * 1600);
-        if (this.zoneIndex % 8 === 7) {
+        if (this.zoneIndex % 8 === 5) {
             targetFreq += 1100;
         } else if (this.zoneIndex % 8 === 3) {
             targetFreq += 900;
-        } else if (this.zoneIndex % 8 === 0) {
+        } else if (this.zoneIndex % 8 === 6) {
             targetFreq = Math.min(targetFreq + 520, 6200);
         }
         let targetQ = (!this.turboMode && ((this.shields === 1 && !this.overShield) || this.bossMode || buildUpFactor > 0.2))
@@ -338,7 +338,7 @@ class SynthwaveAudio {
         } else if (!this.paused) {
             this.beatEvents.length = 0;
             const lvl = this.zoneIndex % 8;
-            const bpmTable = [138, 118, 128, 138, 134, 132, 136, 140];
+            const bpmTable = [118, 128, 132, 138, 132, 140, 138, 136];
             const bpm = bpmTable[lvl] + (this.turboMode ? 14 : 0);
             const prevBeat = Math.floor(this.fallbackClock);
             this.fallbackClock += dt * (bpm / 60);
@@ -354,7 +354,7 @@ class SynthwaveAudio {
     update() {
         if (!this.ctx || this.ctx.state !== 'running' || this.muted || this.paused) return;
         const lvl = this.zoneIndex % 8;
-        const bpmTable = [138, 118, 128, 138, 134, 132, 136, 140];
+        const bpmTable = [118, 128, 132, 138, 132, 140, 138, 136];
         let baseBpm = bpmTable[lvl];
         if (this.bossMode) {
             baseBpm += (this.bossTier === 6 ? 10 : (this.bossTier === 4 ? 8 : 6)) + this.bossPhase * 3;
@@ -373,26 +373,26 @@ class SynthwaveAudio {
             if (this.bossMode) {
                 this.scheduleBossStep(this.stepIndex, this.nextNoteTime, stepDur);
             } else if (lvl === 0) {
-                this.schedulePoliceLockdownStep(this.stepIndex, this.nextNoteTime, stepDur);
-            } else if (lvl === 1) {
                 this.scheduleStep(this.stepIndex, this.nextNoteTime, stepDur);
-            } else if (lvl === 2) {
+            } else if (lvl === 1) {
                 this.scheduleZone2Step(this.stepIndex, this.nextNoteTime, stepDur);
+            } else if (lvl === 2) {
+                this.scheduleZone3Step(this.stepIndex, this.nextNoteTime, stepDur);
             } else if (lvl === 3) {
                 this.scheduleSolarFlareStep(this.stepIndex, this.nextNoteTime, stepDur);
             } else if (lvl === 4) {
-                this.scheduleZone3Step(this.stepIndex, this.nextNoteTime, stepDur);
-            } else if (lvl === 5) {
                 this.scheduleZone4Step(this.stepIndex, this.nextNoteTime, stepDur);
-            } else if (lvl === 6) {
-                this.scheduleZone5Step(this.stepIndex, this.nextNoteTime, stepDur);
-            } else if (lvl === 7) {
+            } else if (lvl === 5) {
                 this.scheduleQuantumGridStep(this.stepIndex, this.nextNoteTime, stepDur);
+            } else if (lvl === 6) {
+                this.schedulePoliceLockdownStep(this.stepIndex, this.nextNoteTime, stepDur);
+            } else if (lvl === 7) {
+                this.scheduleZone5Step(this.stepIndex, this.nextNoteTime, stepDur);
             } else {
                 this.scheduleStep(this.stepIndex, this.nextNoteTime, stepDur);
             }
 
-            // Zegar ćwierćnutowy napędzający rytmiczne mechaniki toru (Gejzery w Sektorze 3 oraz Bloki Glitch w Sektorze 4)
+            // Zegar ćwierćnutowy napędza Gejzery w Sektorach 3-4 i Bloki Glitch w Sektorach 5-6.
             if ((this.stepIndex % 4) === 0) {
                 this.pushBeatEvent(this.nextNoteTime, 3, 0, 0, null);
             }
@@ -503,7 +503,7 @@ class SynthwaveAudio {
         }
     }
 
-    // Poziom 3 (CRIMSON CORE): Cyber-Metal / Trance Core 138 BPM (skala frygijska dominanta + tryb lokrycki przy 1 osłonie + Build-Up przed Bossem)
+    // Poziom 3 (CRIMSON CORE): Cyber-Metal / Trance Core 132 BPM (skala frygijska dominanta + tryb lokrycki przy 1 osłonie + Build-Up przed Bossem)
     // SOLAR FLARE (138 BPM): baza nutowa i kroków CRIMSON CORE, jaśniejszy
     // filtr, ostrzejszy lead i krótsze obwiednie perkusji.
     scheduleSolarFlareStep(step, time, dur) {
@@ -774,7 +774,6 @@ class SynthwaveAudio {
         }
     }
 
-    // Poziom 4 (EMERALD MATRIX): Acid / Goa Cyber-Synthwave 132 BPM (puls linii 303 w skali doryckiej + kaskady kodu)
     // POLICE LOCKDOWN (138 BPM): twardy puls pościgowy, ostrzejszy filtr i krótkie obwiednie.
     schedulePoliceLockdownStep(step, time, dur) {
         const bar = Math.floor(step / 16);
@@ -917,6 +916,7 @@ class SynthwaveAudio {
         }
     }
 
+    // Poziom 5 (EMERALD MATRIX): Acid / Goa Cyber-Synthwave 132 BPM.
     scheduleZone4Step(step, time, dur) {
         const bar = Math.floor(step / 16);
         const barStep = step % 16;
@@ -1032,7 +1032,7 @@ class SynthwaveAudio {
         }
     }
 
-    // Poziom 5 (ASTRAL VOID): Epicki Space-Synthwave Finale 136 BPM (hymniczna progresja F#m -> D -> A -> E)
+    // Poziom 8 (ASTRAL VOID): Epicki Space-Synthwave Finale 136 BPM (hymniczna progresja F#m -> D -> A -> E)
     scheduleZone5Step(step, time, dur) {
         const bar = Math.floor(step / 16);
         const barStep = step % 16;

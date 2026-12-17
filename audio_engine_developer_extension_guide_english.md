@@ -21,7 +21,7 @@ To maintain a locked **60 FPS** without audio crackling or garbage-collection sp
 2. **Player Rhythm Interaction:**
    * **Plasma Fire Solo:** Each volley triggers a 16th-note quantized percussive *synth-pluck* tuned to the active chord scale (`this.liveScale`).
    * **Near-Miss Drum Fill:** Grazing an obstacle triggers a 4-step tom-and-snare fill (`this.drumFillSteps = 4`).
-   * **Track Beat Clock (`this.quarterBeat`):** Every 4 sixteenth-notes, the sequencer emits a beat event consumed by `game.js` to synchronize **Magma Geysers** (Sector 3) and **Glitch Blocks** (Sector 4).
+   * **Track Beat Clock (`this.quarterBeat`):** Every 4 sixteenth-notes, the sequencer emits a beat event consumed by `game.js` to synchronize **Magma Geysers** (Sectors 3-4) and **Glitch Blocks** (Sectors 5-6).
 3. **Combat Dramaturgy:**
    * **Pre-Boss Build-Up:** During the final 15% of sector distance, the kick drops out, snare rolls accelerate to 16th notes, and the bass root rises in semitones.
    * **Boss Combat Phases:** Destroying Boss wing generators adds an urgent alarm arpeggiator; exposing the core switches drums to *Double-Time*.
@@ -32,30 +32,34 @@ To maintain a locked **60 FPS** without audio crackling or garbage-collection sp
 
 ## 2. Key Extension Points for AI Agents
 
-### POLICE LOCKDOWN quick-test sector
-* `game.js`: `ZONES[0]` contains the police pursuit palette, scanners, heat zones and procedural Boss `ENFORCER-0`.
-* `game.js`: `spawnSectorSignatureSetPiece(0, ...)` alternates scanner sets and laser barriers.
+The audio zone indices follow campaign order: OUTRUN (118), CYBER (128), CRIMSON (132), SOLAR (138), EMERALD (132), QUANTUM (140), POLICE (138), ASTRAL (136 BPM).
+
+### POLICE LOCKDOWN — Sector 7
+* Campaign order places POLICE LOCKDOWN at Slot 7 (`ZONES[6]`).
+* `game.js`: `ZONES[6]` contains the police pursuit palette, scanners, heat zones and procedural Boss `ENFORCER-0`.
+* `game.js`: `spawnSectorSignatureSetPiece(6, ...)` alternates scanner sets and laser barriers.
 * `audio.js`: `schedulePoliceLockdownStep()` provides a 138 BPM chase pulse with square bass/lead, sharp filtering and quarter-beat snare events.
 
-### SOLAR FLARE quick-test sector
-* `game.js`: `ZONES[3]` contains the procedural dark-gold/deep-brown/warm-amber palette and is explicitly marked for Sector 4 in the future 10-sector campaign.
+### SOLAR FLARE — Sector 4
+* `game.js`: `ZONES[3]` contains the procedural dark-gold/deep-brown/warm-amber palette.
 * `game.js`: `spawnSectorSignatureSetPiece(3, ...)` reuses CRIMSON CORE chain-reactor/geyser beats with slimmer radii, taller flares and sharper obstacle proportions.
 * `game.js`: `spawnWaveAtZ()` identifies SOLAR FLARE as `lvl === 3`, adds `SOLAR_CROWN` arches and Solaris chain-reactor wave variants.
 * `game.js`: Boss tier `3` renders `FLARE-0` in `enqueueSectorBoss3D()`, with matching AI behavior in `updateBoss()`.
 * `audio.js`: `scheduleSolarFlareStep()` reuses the CRIMSON CORE roots, progression and step scheme at 138 BPM. It uses brighter filter targets, square/saw-to-triangle accents and shorter percussive envelopes while preserving quarter-beat events and upgrade layers.
 
-### QUANTUM GRID quick-test sector
-* `game.js`: `ZONES[7]` contains the cobalt/violet procedural palette and is explicitly marked for Sector 6 in the future 10-sector campaign.
-* `game.js`: `spawnSectorSignatureSetPiece(7, ...)` reuses EMERALD MATRIX Phase-Gate and quarter-beat Glitch mechanics with diamond/cube geometry.
-* `game.js`: `spawnWaveAtZ()` identifies QUANTUM GRID as `lvl === 7`; `enqueueSectorBoss3D()` and `updateBoss()` use the tier-7 `GRID-0` quantum boss variant.
+### QUANTUM GRID — Sector 6
+* Campaign order places QUANTUM GRID at Slot 6 (`ZONES[5]`).
+* `game.js`: `ZONES[5]` contains the cobalt/violet procedural palette.
+* `game.js`: `spawnSectorSignatureSetPiece(5, ...)` reuses EMERALD MATRIX Phase-Gate and quarter-beat Glitch mechanics with diamond/cube geometry.
+* `game.js`: `spawnWaveAtZ()` identifies QUANTUM GRID as `lvl === 5`; `enqueueSectorBoss3D()` and `updateBoss()` use the stable tier-7 `GRID-0` quantum boss variant.
 * `audio.js`: `scheduleQuantumGridStep()` reuses EMERALD MATRIX roots and step structure at 140 BPM, with a brighter/cyber filter, square 303-like bass and short glitch envelopes. It retains `quarterBeat` and `shaker/counterpoint/shimmer` behavior.
 
 When expanding the game, hook new features into these exact locations:
 
-### A. Adding a New Sector (Sector 6+)
+### A. Adding a New Sector (Sector 9+)
 1. **`game.js` -> `ZONES` array:** Append a new zone definition object (sky/grid/horizon RGB colors, `bpm`, `bossTier`, Polish mechanic description).
 2. **`audio.js` -> `scheduleStep()`:** Add bassline, chord progression, and lead patterns for the new `zoneIndex`.
-3. **`game.js` -> `updateBoss()` & `drawBoss()`:** Implement AI behavior and 3D rendering for `tier === 5`.
+3. **`game.js` -> `updateBoss()` & `drawBoss()`:** Assign a stable Boss tier and implement its AI behavior and 3D rendering.
 4. **`game.js` -> `spawnWave()`:** Add dedicated obstacle/mechanic wave patterns for the new `state.zoneIndex`.
 
 ### B. Adding a New Ship to the Hangar
