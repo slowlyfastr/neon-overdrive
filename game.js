@@ -263,25 +263,27 @@
 
     function saveRunAndRenderLeaderboard(finalPts, finalDist, shipName, rankInfo) {
         const runId = Date.now() + Math.floor(Math.random() * 1000);
-        const entry = {
-            id: runId,
-            score: finalPts,
-            dist: finalDist,
-            ship: shipName,
-            rank: rankInfo.letter
-        };
-        topRecords.push(entry);
-        topRecords.sort((a, b) => (b.score - a.score) || (b.dist - a.dist));
-        if (topRecords.length > 5) topRecords.length = 5;
+        if (!(app.debug && app.debug.usedCheat)) {
+            const entry = {
+                id: runId,
+                score: finalPts,
+                dist: finalDist,
+                ship: shipName,
+                rank: rankInfo.letter
+            };
+            topRecords.push(entry);
+            topRecords.sort((a, b) => (b.score - a.score) || (b.dist - a.dist));
+            if (topRecords.length > 5) topRecords.length = 5;
 
-        if (topRecords[0] && topRecords[0].score > highScore) {
-            highScore = topRecords[0].score;
-        }
-        try {
-            localStorage.setItem('neon_overdrive_best', String(highScore));
-            localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(topRecords));
-        } catch (err) {
-            // Ignorujemy blokadę localStorage w trybie prywatnym / iframe
+            if (topRecords[0] && topRecords[0].score > highScore) {
+                highScore = topRecords[0].score;
+            }
+            try {
+                localStorage.setItem('neon_overdrive_best', String(highScore));
+                localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(topRecords));
+            } catch (err) {
+                // Ignorujemy blokadę localStorage w trybie prywatnym / iframe
+            }
         }
 
         const rankColors = {
@@ -3524,13 +3526,14 @@
     }
 
     function handleObstacleHit(obs) {
+        const godMode = !!(app.debug && app.debug.godMode);
         if (getZoneKind(state.zoneIndex) === 'POLICE_LOCKDOWN') {
             state.policeOverheat = Math.min(100, state.policeOverheat + 34);
             state.plasmaCharge = Math.max(0, state.plasmaCharge - 18);
             state.turboCharge = Math.max(0, state.turboCharge - 10);
         }
         if (state.overShield) {
-            state.overShield = false;
+            if (!godMode) state.overShield = false;
             updateShieldsUI();
             state.invulnTimer = 1.6;
             camera.shake = 14;
@@ -3547,10 +3550,10 @@
         }
 
         const maxSh = getEffectiveMaxShields();
-        state.shields--;
+        if (!godMode) state.shields--;
         updateShieldsUI();
 
-        if (state.shields <= 0) {
+        if (!godMode && state.shields <= 0) {
             triggerGameOver();
             return;
         }
@@ -8016,6 +8019,155 @@
         ctx.restore();
     }
 
+    function prepareDebugPlayState() {
+        if (state.mode === 'MENU' || state.mode === 'GAMEOVER') {
+            const credits = state.credits;
+            const totalCreditsEarned = state.totalCreditsEarned;
+            startGame();
+            state.credits = credits;
+            state.totalCreditsEarned = totalCreditsEarned;
+        } else if (state.mode === 'PAUSED') {
+            resumeGame();
+        } else if (state.mode === 'SHOP') {
+            closeShopAndLaunch();
+        }
+
+        audio.setPaused(false);
+        document.body.classList.remove('in-hangar');
+        ui.startScreen.classList.add('hidden');
+        ui.shopScreen.classList.add('hidden');
+        ui.pauseScreen.classList.add('hidden');
+        ui.gameOverScreen.classList.add('hidden');
+        ui.countdownOverlay.classList.add('hidden');
+        state.mode = 'PLAYING';
+        state.countdownTimer = 0;
+        state.countdownStage = 0;
+        state.camIntroBlend = 0;
+        state.shopOpenTimer = 0;
+        state.pendingWarp = null;
+        player.alive = true;
+    }
+
+    function clearDebugCombatEntities() {
+        entities.length = 0;
+        projectiles3D.length = 0;
+        boss.active = false;
+        boss.laserState = 'IDLE';
+        boss.laserLanes.length = 0;
+        ui.bossHud.classList.add('hidden');
+    }
+
+    function clearDebugSceneEffects() {
+        particles3D.length = 0;
+        debris3D.length = 0;
+        floatingTexts.length = 0;
+        shockwaves3D.length = 0;
+        lightnings3D.length = 0;
+        transientLights3D.length = 0;
+        leftWingTrail.length = 0;
+        rightWingTrail.length = 0;
+        extraWingTrailA.length = 0;
+        extraWingTrailB.length = 0;
+        state.activeTunnels.length = 0;
+        state.inTunnel = false;
+        state.warpTransitionTimer = 0;
+        audio.setTunnel(false);
+    }
+
+    function debugJumpToSector(sectorIndex) {
+        const index = Number(sectorIndex);
+        if (!Number.isInteger(index) || index < 0 || index >= ZONES.length) {
+            throw new RangeError(`Nieprawidłowy indeks sektora: ${sectorIndex}`);
+        }
+
+        prepareDebugPlayState();
+        clearDebugCombatEntities();
+        clearDebugSceneEffects();
+        state.zoneIndex = index;
+        state.rawZoneCount = index;
+        state.distance = 0;
+        state.worldZ = 0;
+        state.zoneStartDistance = 0;
+        state.nextZoneDistance = ZONES[index].length;
+        state.countdownTimer = 0;
+        state.spawnTimer = 1.2;
+        state.nextEventIdx = 0;
+        state.lockedTarget = null;
+        state.kickPulse = 0;
+        state.snarePulse = 0;
+        player.laneX = 0;
+        player.vx = 0;
+        player.z = SHIP_REL_Z;
+        player.worldZ = SHIP_REL_Z;
+        snapActiveZone(index, state.cycle);
+        planSectorEvents();
+        syncAudioUpgradeLayers();
+        audio.syncDynamics(1, state.shields, 0, index, true, false, 0, state.cycle);
+        syncShipAndTangentCamera(0.016, true);
+        updateZoneBadge();
+        updateShieldsUI();
+        updateHUD();
+        return true;
+    }
+
+    function debugStartBossNow() {
+        prepareDebugPlayState();
+        clearDebugCombatEntities();
+        clearDebugSceneEffects();
+        state.distance = state.nextZoneDistance;
+        state.worldZ = state.distance;
+        state.spawnTimer = 10;
+        state.nextEventIdx = state.sectorEvents.length;
+        audio.syncDynamics(1, state.shields, 0, state.zoneIndex, true, false, 0, state.cycle);
+        spawnSectorBoss();
+        updateHUD();
+        return true;
+    }
+
+    function debugOpenShop() {
+        if (state.mode === 'SHOP') return true;
+        prepareDebugPlayState();
+        openInterLevelShop();
+        return true;
+    }
+
+    let debugFrameDelta = 1 / 60;
+    const debugApi = app.debug || {};
+    debugApi.godMode = !!debugApi.godMode;
+    debugApi.usedCheat = !!debugApi.usedCheat;
+    debugApi.setGodMode = function(enabled) {
+        debugApi.godMode = !!enabled;
+        if (debugApi.godMode) debugApi.usedCheat = true;
+    };
+    debugApi.jumpToSector = function(index) {
+        const result = debugJumpToSector(index);
+        debugApi.usedCheat = true;
+        return result;
+    };
+    debugApi.startBossNow = function() {
+        debugApi.usedCheat = true;
+        return debugStartBossNow();
+    };
+    debugApi.grantCredits = function() {
+        debugApi.usedCheat = true;
+        state.credits += 5000;
+        state.totalCreditsEarned += 5000;
+        updateHUD();
+        return state.credits;
+    };
+    debugApi.openShop = debugOpenShop;
+    debugApi.getSnapshot = function() {
+        const zone = ZONES[state.zoneIndex % ZONES.length];
+        return {
+            sector: state.zoneIndex + 1,
+            sectorName: zone.name,
+            mode: state.mode,
+            fps: Math.round(1 / Math.max(debugFrameDelta, 0.001)),
+            audioPreset: zone.audioPreset || zone.kind || zone.name
+        };
+    };
+    app.debug = debugApi;
+
     /* ====================================================================
        11. GŁÓWNA PĘTLA CZASU RZECZYWISTEGO (REQUESTANIMATIONFRAME)
        ==================================================================== */
@@ -8023,6 +8175,7 @@
     function loop(now) {
         const rawDt = (now - lastTime) / 1000;
         lastTime = now;
+        debugFrameDelta = rawDt;
         if (rawDt > 0.35 && state.mode === 'PLAYING') {
             // Krótka ochrona osłon po ewentualnym przycięciu karty / systemu operacyjnego
             state.invulnTimer = Math.max(state.invulnTimer, 0.6);
