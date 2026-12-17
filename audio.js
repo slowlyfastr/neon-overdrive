@@ -30,7 +30,7 @@ class SynthwaveAudio {
         this.musicFilter = null;
         this.airHighpass = null;
         this._musicVolumeGain = null;
-        this._musicVolume = 0.42;
+        this._musicVolume = 0.21;
         this._presetDriveInput = null;
         this._presetDrive = null;
         this.delayNode = null;

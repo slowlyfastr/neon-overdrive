@@ -9,7 +9,7 @@ The audio engine runs on the browser's dedicated real-time Web Audio thread usin
 To maintain a locked **60 FPS** without audio crackling or garbage-collection spikes, audio nodes are shared:
 
 * **Shared Buses:** Oscillators and noise buffers route into a shared master lowpass filter (`this.musicFilter`, `BiquadFilterNode`) or directly into the summing bus.
-* **Music Level:** `audio.musicVolume` (default `0.42`) controls `this._musicVolumeGain` immediately before the limiter. Dry music, preset kick/sub/chords, hats, and delay return share this gain, preserving their relative balance; SFX routed through the music filter receive makeup gain, while direct SFX and snare fills remain unaffected. Set `audio.musicVolume = 0.5` to raise it smoothly.
+* **Music Level:** `audio.musicVolume` (default `0.21`) controls `this._musicVolumeGain` immediately before the limiter. Dry music, preset kick/sub/chords, hats, and delay return share this gain, preserving their relative balance; SFX routed through the music filter receive makeup gain, while direct SFX and snare fills remain unaffected. Set `audio.musicVolume = 0.5` to raise it smoothly.
 * **Master Limiter (`DynamicsCompressorNode`):** Inserted immediately before `this.masterGain` (`threshold: -14dB, ratio: 12:1`) to prevent clipping when all musical layers, Boss explosions, and plasma volleys fire simultaneously.
 * **Shared Pitch-Bend (`ConstantSourceNode`):** Rather than automating dozens of individual oscillators every frame, a single `detuneSource` connects to the `.detune` input of active melodic voices—driving smooth pitch-bends during sharp turns and the **DJ Tape-Stop** effect on collisions.
 
