@@ -35,254 +35,87 @@ function makeShipMeshBuilder() {
 
 function buildInterceptorMesh() {
     const B = makeShipMeshBuilder();
-    const nose = [0, 1.5, 44];
-    const noseTop = [0, 5.8, 22];
-    const noseSide = [7.5, 2.0, 22];
-    const noseBot = [0, -2.5, 22];
-    const canopyFront = [0, 6.2, 18];
-    const canopyPeak = [0, 11.2, 3];
-    const canopySide = [6.2, 5.8, 2];
-    const canopyRear = [0, 7.6, -14];
-    const hullMidSide = [12.5, 3.2, -2];
-    const hullRearTop = [0, 6.4, -26];
-    const hullRearSide = [11.0, 2.6, -26];
-    const hullRearBot = [0, -3.4, -26];
-    const hullMidBot = [8.5, -3.2, -2];
+    const nose = [0, 1.5, 48];
+    const frontShoulder = [0, 5.5, 18];
+    const canopyPeak = [0, 9, 3];
+    const canopySide = [5.5, 5, 1];
+    const rearSpine = [0, 4, -25];
+    const rearSide = [8, 1, -26];
 
-    // Kadłub i fasetowana kopuła kabiny (mat 2 = szkło refleksyjne)
-    B.addMirrorTri(nose, noseTop, noseSide, [0.5, 0.8, 0.3], 0);
-    B.addMirrorTri(nose, noseSide, noseBot, [0.5, -0.8, 0.3], 3);
-    B.addMirrorTri(noseTop, canopyPeak, canopySide, [0.5, 0.8, 0.2], 2);
-    B.addMirrorTri(noseTop, canopySide, noseSide, [0.7, 0.5, 0.2], 2);
-    B.addMirrorTri(canopyPeak, canopyRear, canopySide, [0.5, 0.8, -0.2], 2);
+    B.addMirrorTri(nose, frontShoulder, [8, 1.5, 18], [0.3, 0.8, 0.3], 0);
+    B.addMirrorTri(frontShoulder, canopyPeak, canopySide, [0.35, 0.85, 0.2], 2);
+    B.addMirrorTri(frontShoulder, canopySide, [8, 1.5, 18], [0.7, 0.5, 0.2], 0);
+    B.addMirrorTri(canopyPeak, rearSpine, canopySide, [0.3, 0.9, -0.2], 0);
+    B.addMirrorTri(canopySide, rearSpine, rearSide, [0.6, 0.5, -0.4], 0);
 
-    B.addMirrorQuad(noseSide, canopySide, hullRearSide, hullMidSide, [0.9, 0.3, 0], 0);
-    B.addMirrorTri(canopySide, canopyRear, hullRearTop, [0.5, 0.85, -0.1], 0);
-    B.addMirrorTri(canopySide, hullRearTop, hullRearSide, [0.6, 0.7, -0.2], 0);
-    B.addMirrorQuad(noseBot, noseSide, hullMidSide, hullMidBot, [0.4, -0.9, 0], 3);
-    B.addMirrorQuad(hullMidBot, hullMidSide, hullRearSide, hullRearBot, [0.3, -0.9, -0.1], 3);
-    B.addMirrorTri([0, 2.0, -27.5], hullRearTop, hullRearSide, [0, 0.2, -1], 3);
-    B.addMirrorTri([0, 2.0, -27.5], hullRearSide, hullRearBot, [0, -0.2, -1], 3);
+    const wingFront = [0, 5, 18];
+    const wingTip = [38, 1, -17];
+    const wingRearTip = [34, 1, -27];
+    const wingRearRoot = [0, 3, -26];
+    B.addMirrorQuad(wingFront, wingTip, wingRearTip, wingRearRoot, [0, 1, 0], 1);
+    B.addMirrorQuad([0, -1, 18], [0, -2, -26], [34, -1, -27], [38, -1, -17], [0, -1, 0], 3);
 
-    // Skrzydła Delta + Winglety
-    const wRootF = [10.5, 2.2, 12];
-    const wRootR = [11.0, 2.0, -23];
-    const wMid = [26.0, 1.4, -10];
-    const wTipF = [38.0, 0.8, -15];
-    const wTipR = [36.5, 0.8, -26];
-    B.addMirrorQuad(wRootF, wMid, wTipR, wRootR, [0, 1, 0], 1);
-    B.addMirrorTri(wMid, wTipF, wTipR, [0, 1, 0], 1);
-    B.addMirrorQuad(wRootF, wRootR, wTipR, wMid, [0, -1, 0], 3);
-
-    const wlTopF = [39.5, 9.2, -19];
-    const wlTopR = [38.5, 10.5, -28];
-    B.addMirrorQuad(wTipF, wlTopF, wlTopR, wTipR, [1, 0.15, 0], 1);
-
-    // Stateczniki V-Tail
-    const fBaseF = [8.2, 4.8, -12];
-    const fBaseR = [8.6, 4.6, -25.5];
-    const fTopF = [14.5, 15.8, -20];
-    const fTopR = [14.0, 16.5, -29];
-    B.addMirrorQuad(fBaseF, fTopF, fTopR, fBaseR, [0.9, -0.3, 0], 1);
-
-    // Gondole 2 silników odrzutowych
-    const nIn = [4.2, 2.5, -26.8], nOut = [9.8, 2.5, -26.8], nTop = [7.0, 5.4, -26.8], nBot = [7.0, -0.4, -26.8];
-    const nCenter = [7.0, 2.5, -28.2];
-    B.addMirrorTri(nCenter, nTop, nOut, [0, 0, -1], 2);
-    B.addMirrorTri(nCenter, nOut, nBot, [0, 0, -1], 2);
-    B.addMirrorTri(nCenter, nBot, nIn, [0, 0, -1], 2);
-    B.addMirrorTri(nCenter, nIn, nTop, [0, 0, -1], 2);
+    // Thin spine accent keeps the delta silhouette readable without extra hardware.
+    B.pushOrientedTri([0, 5.7, 30], [0.42, 5.35, 8], [0, 6.5, 8], 0, 1, 0, 2);
+    B.pushOrientedTri([0, 5.7, 30], [0, 6.5, 8], [-0.42, 5.35, 8], 0, 1, 0, 2);
 
     return B.tris;
 }
 
 function buildPhantomMesh() {
     const B = makeShipMeshBuilder();
+    const nose = [0, 2, 58];
+    const frontSpine = [0, 7, 28];
+    const canopyPeak = [0, 10, 5];
+    const canopySide = [4.5, 7, 4];
+    const midSide = [6, 4, -2];
+    const rearSpine = [0, 7, -30];
+    const rearSide = [5.5, 3, -30];
 
-    // 1. Smukły kadłub X-Foil w kolorach fioletu z neonowo-zielonym dziobem i kabiną (mat 2)
-    const noseTip = [0, 6.4, 50];
-    const nATop = [0, 7.7, 43], nASide = [2.6, 6.3, 43], nABot = [0, 5.1, 43];
-    const nBTop = [0, 9.2, 22], nBSide = [4.8, 6.4, 22], nBBot = [0, 3.8, 22];
+    B.addMirrorTri(nose, frontSpine, [4.5, 3, 28], [0.25, 0.8, 0.3], 0);
+    B.addMirrorTri(frontSpine, canopyPeak, canopySide, [0.3, 0.9, 0.2], 2);
+    B.addMirrorTri(frontSpine, canopySide, [4.5, 3, 28], [0.7, 0.5, 0.2], 0);
+    B.addMirrorTri(canopyPeak, rearSpine, canopySide, [0.25, 0.95, -0.2], 0);
+    B.addMirrorTri(canopySide, rearSpine, rearSide, [0.6, 0.55, -0.4], 0);
+    B.addMirrorQuad([4.5, 3, 28], midSide, rearSide, [4.5, 3, -30], [0.8, 0.4, 0], 1);
 
-    B.addMirrorTri(noseTip, nATop, nASide, [0.5, 0.7, 0.4], 2);
-    B.addMirrorTri(noseTip, nASide, nABot, [0.5, -0.7, 0.4], 2);
-    B.addMirrorQuad(nATop, nBTop, nBSide, nASide, [0.55, 0.75, 0.2], 0);
-    B.addMirrorQuad(nABot, nASide, nBSide, nBBot, [0.55, -0.75, 0.2], 3);
+    const upperWing = [[5, 7, 8], [31, 12, -10], [31, 12, -25], [5, 7, -27]];
+    const lowerWing = [[5, 1, 8], [31, 0, -10], [31, 0, -25], [5, 1, -27]];
+    B.addMirrorQuad(upperWing[0], upperWing[1], upperWing[2], upperWing[3], [0, 1, 0], 1);
+    B.addMirrorQuad(lowerWing[0], lowerWing[3], lowerWing[2], lowerWing[1], [0, -1, 0], 3);
 
-    // Fasetowana neonowo-zielona owiewka kabiny + grzbietowy cyber-rdzeń (astromech)
-    const canMidTop = [0, 13.2, 6];
-    const canRearTop = [0, 12.6, -6];
-    const canSpineJoin = [0, 10.0, -14];
-    const canSideF = [4.4, 8.8, 8];
-    const canSideR = [4.6, 9.0, -8];
-
-    B.addMirrorTri(nBTop, canMidTop, canSideF, [0.45, 0.8, 0.3], 2);
-    B.addMirrorTri(nBTop, canSideF, nBSide, [0.8, 0.45, 0.2], 0);
-    B.addMirrorQuad(canMidTop, canRearTop, canSideR, canSideF, [0.55, 0.8, 0], 2);
-    B.addMirrorTri(canRearTop, canSpineJoin, canSideR, [0.5, 0.8, -0.3], 1);
-
-    const midSide = [6.0, 6.5, 0], midBot = [0, 3.2, 0];
-    const rearTop = [0, 9.8, -27], rearSide = [5.8, 6.5, -27], rearBot = [0, 3.4, -27];
-    const rearCenter = [0, 6.5, -27.8];
-
-    B.addMirrorTri(nBSide, canSideF, midSide, [0.9, 0.3, 0.1], 0);
-    B.addMirrorTri(canSideF, canSideR, midSide, [0.9, 0.35, 0], 0);
-    B.addMirrorQuad(canSideR, canSpineJoin, rearTop, rearSide, [0.6, 0.75, -0.05], 0);
-    B.addMirrorTri(canSideR, rearSide, midSide, [0.95, 0.2, 0], 1);
-    B.addMirrorQuad(nBBot, nBSide, midSide, midBot, [0.4, -0.9, 0.05], 3);
-    B.addMirrorQuad(midBot, midSide, rearSide, rearBot, [0.4, -0.9, 0], 3);
-    B.addMirrorTri(rearCenter, rearTop, rearSide, [0, 0.2, -1], 3);
-    B.addMirrorTri(rearCenter, rearSide, rearBot, [0, -0.2, -1], 3);
-
-    // Świecąca kopułka astromecha na grzbiecie za kabiną
-    const droidPeak = [0, 11.8, -17];
-    B.addMirrorTri([0, 9.9, -14], droidPeak, [2.2, 9.8, -17], [0.5, 0.8, 0.3], 2);
-    B.addMirrorTri(droidPeak, [0, 9.7, -20], [2.2, 9.8, -17], [0.5, 0.8, -0.3], 2);
-
-    // 2. Cztery rozchylone skrzydła S-Foil w układzie „X” (górna i dolna para + zielona krawędź spływu)
-    const uwRootF = [5.5, 7.3, -3.0], uwRootRT = [5.5, 7.8, -25.5], uwRootRB = [5.5, 6.8, -25.5];
-    const uwMidF = [18.5, 10.2, -8.0], uwMidRT = [18.5, 10.6, -25.2];
-    const uwTipF = [31.6, 13.0, -13.0], uwTipRT = [31.6, 13.4, -25.0], uwTipRB = [31.6, 12.6, -25.0];
-
-    B.addMirrorQuad(uwRootF, uwMidF, uwMidRT, uwRootRT, [-0.24, 0.96, 0.05], 0);
-    B.addMirrorQuad(uwMidF, uwTipF, uwTipRT, uwMidRT, [-0.24, 0.96, 0.05], 1);
-    B.addMirrorQuad(uwRootF, uwRootRB, uwTipRB, uwTipF, [0.24, -0.96, 0.05], 3);
-    B.addMirrorQuad(uwRootRT, uwTipRT, uwTipRB, uwRootRB, [0, 0, -1], 2);
-
-    const lwRootF = [5.5, 5.7, -3.0], lwRootRT = [5.5, 6.2, -25.5], lwRootRB = [5.5, 5.2, -25.5];
-    const lwMidF = [18.5, 2.9, -8.0], lwMidRT = [18.5, 3.3, -25.2];
-    const lwTipF = [31.6, 0.2, -13.0], lwTipRT = [31.6, 0.6, -25.0], lwTipRB = [31.6, -0.2, -25.0];
-
-    B.addMirrorQuad(lwRootF, lwMidF, lwMidRT, lwRootRT, [0.24, 0.96, 0.05], 0);
-    B.addMirrorQuad(lwMidF, lwTipF, lwTipRT, lwMidRT, [0.24, 0.96, 0.05], 1);
-    B.addMirrorQuad(lwRootF, lwRootRB, lwTipRB, lwTipF, [-0.24, -0.96, 0.05], 3);
-    B.addMirrorQuad(lwRootRT, lwTipRT, lwTipRB, lwRootRB, [0, 0, -1], 2);
-
-    // 3. Cztery heksagonalne gondole silników przy nasadzie skrzydeł S-Foil
-    function addEngineNacelle(cx, cy) {
-        const segs = 6;
-        const r = 2.05, rN = 1.5;
-        const zF = 2.0, zR = -25.2, zN = -28.8;
-        const inCenter = [cx, cy, 0.4];
-        const nozCenter = [cx, cy, -29.0];
-
-        for (let k = 0; k < segs; k++) {
-            const a0 = (k / segs) * Math.PI * 2;
-            const a1 = ((k + 1) / segs) * Math.PI * 2;
-            const am = (a0 + a1) * 0.5;
-            const c0 = Math.cos(a0), s0 = Math.sin(a0);
-            const c1 = Math.cos(a1), s1 = Math.sin(a1);
-            const ox = Math.cos(am), oy = Math.sin(am);
-
-            const pF0 = [cx + c0 * r, cy + s0 * r, zF];
-            const pF1 = [cx + c1 * r, cy + s1 * r, zF];
-            const pR0 = [cx + c0 * r, cy + s0 * r, zR];
-            const pR1 = [cx + c1 * r, cy + s1 * r, zR];
-            const pN0 = [cx + c0 * rN, cy + s0 * rN, zN];
-            const pN1 = [cx + c1 * rN, cy + s1 * rN, zN];
-
-            B.addMirrorTri(inCenter, pF0, pF1, [0, 0, 1], 2);
-            B.addMirrorQuad(pF0, pF1, pR1, pR0, [ox, oy, 0], (k & 1) === 0 ? 0 : 1);
-            B.addMirrorQuad(pR0, pR1, pN1, pN0, [ox, oy, -0.25], 3);
-            B.addMirrorTri(nozCenter, pN1, pN0, [0, 0, -1], 2);
-        }
-    }
-    addEngineNacelle(10.0, 9.2);
-    addEngineNacelle(10.0, 3.8);
-
-    // 4. Cztery długie działka laserowe na końcach skrzydeł z neonowo-zielonymi emiterami
-    function addWingtipCannon(cx, cy) {
-        const rPod = 1.32, rBar = 0.58, rTip = 0.98;
-        const dirs = [ [0, 1], [1, 0], [0, -1], [-1, 0] ];
-        const rearC = [cx, cy, -25.6];
-        const muzTip = [cx, cy, 23.8];
-
-        for (let k = 0; k < 4; k++) {
-            const d0 = dirs[k], d1 = dirs[(k + 1) % 4];
-            const ox = (d0[0] + d1[0]) * 0.7, oy = (d0[1] + d1[1]) * 0.7;
-            const bodyMat = d0[1] >= 0 && d1[1] >= 0 ? 1 : 3;
-
-            const pR0 = [cx + d0[0] * rPod, cy + d0[1] * rPod, -25.4];
-            const pR1 = [cx + d1[0] * rPod, cy + d1[1] * rPod, -25.4];
-            const pM0 = [cx + d0[0] * rPod, cy + d0[1] * rPod, -8.5];
-            const pM1 = [cx + d1[0] * rPod, cy + d1[1] * rPod, -8.5];
-            const bS0 = [cx + d0[0] * rBar, cy + d0[1] * rBar, -5.5];
-            const bS1 = [cx + d1[0] * rBar, cy + d1[1] * rBar, -5.5];
-            const bE0 = [cx + d0[0] * rBar, cy + d0[1] * rBar, 16.5];
-            const bE1 = [cx + d1[0] * rBar, cy + d1[1] * rBar, 16.5];
-            const tB0 = [cx + d0[0] * rTip, cy + d0[1] * rTip, 16.8];
-            const tB1 = [cx + d1[0] * rTip, cy + d1[1] * rTip, 16.8];
-
-            B.addMirrorTri(rearC, pR1, pR0, [0, 0, -1], 2);
-            B.addMirrorQuad(pR0, pR1, pM1, pM0, [ox, oy, 0], bodyMat);
-            B.addMirrorQuad(pM0, pM1, bS1, bS0, [ox, oy, 0.25], 1);
-            B.addMirrorQuad(bS0, bS1, bE1, bE0, [ox, oy, 0], k < 2 ? 0 : 3);
-            B.addMirrorTri(muzTip, tB0, tB1, [ox, oy, 0.3], 2);
-        }
-
-        // Widełkowy tłumik płomienia na końcu lufy (charakterystyczny detal X-Winga)
-        B.addMirrorQuad([cx + 0.14, cy - 2.0, 15.0], [cx + 0.14, cy + 2.0, 15.0], [cx + 0.14, cy + 1.35, 20.5], [cx + 0.14, cy - 1.35, 20.5], [1, 0, 0], 2);
-        B.addMirrorQuad([cx - 0.14, cy - 2.0, 15.0], [cx - 0.14, cy + 2.0, 15.0], [cx - 0.14, cy + 1.35, 20.5], [cx - 0.14, cy - 1.35, 20.5], [-1, 0, 0], 2);
-    }
-    addWingtipCannon(31.8, 13.0);
-    addWingtipCannon(31.8, 0.2);
+    // A single narrow dorsal line emphasizes the long central axis.
+    B.pushOrientedTri([0, 7.4, 42], [0.4, 7.2, 1], [0, 8.1, 1], 0, 1, 0, 2);
+    B.pushOrientedTri([0, 7.4, 42], [0, 8.1, 1], [-0.4, 7.2, 1], 0, 1, 0, 2);
 
     return B.tris;
 }
 
 function buildTitanMesh() {
     const B = makeShipMeshBuilder();
-    // Dwukadłubowy ciężki krążownik (Twin-Prong Ramming Cruiser)
-    const prongTip = [8.5, 1.8, 42];
-    const prongInF = [4.2, 3.2, 24];
-    const prongOutF = [13.8, 2.8, 22];
-    const prongTopF = [8.8, 6.2, 20];
-    const prongBotF = [8.5, -2.8, 22];
+    const nose = [0, 2, 44];
+    const prowShoulder = [0, 6, 22];
+    const prowCorner = [17, 1, 22];
+    const deckPeak = [0, 12, 2];
+    const deckSide = [10, 7, 1];
+    const deckRear = [0, 8, -25];
+    const sideRear = [15, 3, -28];
+    const tail = [0, 1, -30];
 
-    B.addMirrorTri(prongTip, prongTopF, prongOutF, [0.6, 0.7, 0.3], 0);
-    B.addMirrorTri(prongTip, prongInF, prongTopF, [-0.5, 0.7, 0.3], 0);
-    B.addMirrorTri(prongTip, prongOutF, prongBotF, [0.6, -0.7, 0.3], 3);
-    B.addMirrorTri(prongTip, prongBotF, prongInF, [-0.5, -0.7, 0.3], 3);
+    B.addMirrorTri(nose, prowShoulder, prowCorner, [0.3, 0.8, 0.3], 0);
+    B.addMirrorTri(prowShoulder, deckPeak, deckSide, [0.35, 0.9, 0.15], 2);
+    B.addMirrorTri(prowShoulder, deckSide, prowCorner, [0.75, 0.5, 0.1], 0);
+    B.addMirrorTri(deckPeak, deckRear, deckSide, [0.3, 0.95, -0.2], 0);
+    B.addMirrorTri(deckSide, deckRear, sideRear, [0.7, 0.5, -0.3], 0);
 
-    // Centralny mostek pancerny i szeroka kabina
-    const bridgeF = [0, 5.2, 20];
-    const canPeak = [0, 12.2, 2];
-    const canSide = [8.5, 7.6, 2];
-    const hullSideM = [17.5, 4.4, -2];
-    const hullRearT = [0, 8.2, -27];
-    const hullRearS = [16.5, 4.0, -27];
-    const hullRearB = [0, -4.0, -27];
-
-    B.addMirrorTri(bridgeF, canPeak, canSide, [0.4, 0.85, 0.25], 2);
-    B.addMirrorTri(bridgeF, canSide, prongInF, [0.5, 0.7, 0.3], 2);
-    B.addMirrorTri(prongTopF, canSide, hullSideM, [0.7, 0.6, 0.1], 0);
-    B.addMirrorTri(prongTopF, hullSideM, prongOutF, [0.8, 0.4, 0.2], 0);
-    B.addMirrorQuad(canPeak, [0, 9.4, -16], hullRearT, canSide, [0.4, 0.9, -0.1], 0);
-    B.addMirrorQuad(canSide, hullRearT, hullRearS, hullSideM, [0.7, 0.6, -0.1], 0);
-    B.addMirrorQuad(prongBotF, prongOutF, hullSideM, hullRearB, [0.4, -0.9, 0], 3);
-    B.addMirrorTri(hullSideM, hullRearS, hullRearB, [0.3, -0.9, -0.2], 3);
-
-    // Masywne skrzydła pancerne + boczne tarcze bastionowe
-    const wInF = [16.0, 3.6, 12];
-    const wInR = [16.0, 3.4, -25];
-    const wOutF = [41.0, 2.6, -6];
-    const wOutR = [40.0, 2.6, -25];
-    B.addMirrorQuad(wInF, wOutF, wOutR, wInR, [0, 1, 0], 1);
-    B.addMirrorQuad(wInF, wInR, wOutR, wOutF, [0, -1, 0], 3);
-
-    // Pancerne tarcze pionowe na końcach skrzydeł
-    B.addMirrorQuad([41.0, -2.5, -4], [42.0, 9.8, -8], [41.2, 10.4, -27], [40.0, -2.5, -26], [1, 0.1, 0], 0);
-    // Podwójne stateczniki pionowe
-    B.addMirrorQuad([13.5, 6.0, -11], [16.0, 17.5, -19], [15.5, 17.8, -28], [13.5, 5.8, -26], [1, 0.1, 0], 1);
-
-    // 4 dysze (2 pary po bokach rufy)
-    for (const nx of [6.0, 12.8]) {
-        const nC = [nx, 3.0, -28.2];
-        B.addMirrorTri(nC, [nx, 5.6, -27], [nx + 2.5, 3.0, -27], [0, 0, -1], 2);
-        B.addMirrorTri(nC, [nx + 2.5, 3.0, -27], [nx, 0.4, -27], [0, 0, -1], 2);
-        B.addMirrorTri(nC, [nx, 0.4, -27], [nx - 2.5, 3.0, -27], [0, 0, -1], 2);
-        B.addMirrorTri(nC, [nx - 2.5, 3.0, -27], [nx, 5.6, -27], [0, 0, -1], 2);
-    }
+    const plateFront = [17, 2, 18];
+    const plateOuterFront = [42, 2, -5];
+    const plateOuterRear = [40, 2, -28];
+    const plateInnerRear = [15, 2, -29];
+    B.addMirrorQuad(plateFront, plateOuterFront, plateOuterRear, plateInnerRear, [0, 1, 0], 1);
+    B.addMirrorQuad([17, -2, 18], [15, -2, -29], [40, -2, -28], [42, -2, -5], [0, -1, 0], 3);
+    B.addMirrorQuad(prowCorner, plateFront, plateInnerRear, sideRear, [0.8, 0.4, 0], 0);
+    B.addMirrorTri(sideRear, deckRear, tail, [0.4, -0.8, -0.2], 3);
 
     return B.tris;
 }
@@ -312,8 +145,8 @@ const SHIPS = [
         accentHex: '#00f3ff',
         ribbonLeftRgb: [0, 243, 255],
         ribbonRightRgb: [255, 0, 160],
-        matColors: [ [36, 48, 92], [74, 22, 110], [0, 215, 255], [18, 20, 42] ],
-        matEdges:  [ [0, 243, 255], [255, 45, 165], [220, 255, 255], [70, 95, 155] ],
+        matColors: [ [28, 38, 46], [42, 56, 64], [21, 64, 72], [14, 18, 24] ],
+        matEdges:  [ [62, 106, 118], [72, 120, 128], [96, 154, 158], [40, 58, 66] ],
         wingtipLeft: [-37.5, 1.2, -24],
         wingtipRight: [37.5, 1.2, -24],
         nozzles: [ [-7.0, 2.5, -27.2], [7.0, 2.5, -27.2] ],
@@ -350,8 +183,8 @@ const SHIPS = [
         accentHex: '#32ff6e',
         ribbonLeftRgb: [50, 255, 110],
         ribbonRightRgb: [185, 65, 255],
-        matColors: [ [86, 26, 148], [128, 38, 204], [22, 255, 96], [34, 12, 64] ],
-        matEdges:  [ [50, 255, 110], [185, 95, 255], [185, 255, 205], [115, 55, 185] ],
+        matColors: [ [28, 38, 34], [42, 55, 47], [25, 70, 54], [15, 21, 18] ],
+        matEdges:  [ [70, 112, 86], [78, 125, 94], [111, 154, 119], [42, 61, 46] ],
         wingtipLeft: [-31.8, 13.0, -25.2],
         wingtipRight: [31.8, 13.0, -25.2],
         wingtips: [
@@ -407,8 +240,8 @@ const SHIPS = [
         accentHex: '#ffb900',
         ribbonLeftRgb: [255, 185, 0],
         ribbonRightRgb: [255, 55, 115],
-        matColors: [ [68, 36, 28], [92, 52, 18], [255, 210, 75], [28, 16, 18] ],
-        matEdges:  [ [255, 190, 40], [255, 75, 95], [255, 245, 200], [135, 85, 55] ],
+        matColors: [ [39, 37, 31], [56, 50, 38], [76, 68, 46], [20, 19, 17] ],
+        matEdges:  [ [106, 89, 61], [123, 104, 68], [157, 137, 89], [52, 47, 38] ],
         wingtipLeft: [-40.5, 2.6, -24],
         wingtipRight: [40.5, 2.6, -24],
         nozzles: [ [-12.8, 3.0, -27.4], [-6.0, 3.0, -27.4], [6.0, 3.0, -27.4], [12.8, 3.0, -27.4] ],

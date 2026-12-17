@@ -15,7 +15,8 @@
         SHIP_REL_Z,
         CAM_BACK_DIST,
         CAM_LOOK_DIST,
-        MAX_FRAME_LIGHTS
+        MAX_FRAME_LIGHTS,
+        SHOW_ROUTE_OBJECT_LABELS
     } = app.config;
     const {
         activeZone,
@@ -2086,7 +2087,8 @@
         }
     }
 
-    function addFloatingText(lx, ly, rz, text, color) {
+    function addFloatingText(lx, ly, rz, text, color, isRouteObjectMessage) {
+        if (isRouteObjectMessage && !SHOW_ROUTE_OBJECT_LABELS) return;
         if (floatingTexts.length >= 3) floatingTexts.shift();
         floatingTexts.push({
             lx,
@@ -2094,6 +2096,7 @@
             z: rz,
             text,
             color,
+            isRouteObjectMessage: !!isRouteObjectMessage,
             life: 0.78
         });
     }
@@ -4319,10 +4322,10 @@
                                 entities.splice(i, 1);
                                 if (e.isChainReactor) {
                                     const ch = triggerChainDetonation(e, turboMult, turboGainMult);
-                                    addFloatingText(e.x, 76, e.z, `💥 ŁAŃCUCH x${ch.chained + 1}! +${ch.bonusCreds + 14} ₵`, '#ffd54f');
+                                    addFloatingText(e.x, 76, e.z, `💥 ŁAŃCUCH x${ch.chained + 1}! +${ch.bonusCreds + 14} ₵`, '#ffd54f', true);
                                 } else {
                                     spawnShockwave3D(e.x, e.z, [255, 204, 0], 220, 0.38, 16);
-                                    addFloatingText(e.x, 68, e.z, `STARANOWANO! +${smashPts}`, '#ffcc00');
+                                    addFloatingText(e.x, 68, e.z, `STARANOWANO! +${smashPts}`, '#ffcc00', true);
                                     audio.playSmash();
                                 }
                                 continue;
@@ -4360,7 +4363,7 @@
                         spawnDebris3D(e.x, e.y, e.z, 20, [255, 195, 25], [255, 255, 200], 1.35);
                         spawnShockwave3D(e.x, e.z, [255, 215, 60], 250, 0.44, 18);
                         audio.playVaultJackpot();
-                        addFloatingText(e.x, 78, e.z, `💰 SKARBIEC ROZBITY! +${jpCred} ₵`, '#ffd54f');
+                        addFloatingText(e.x, 78, e.z, `💰 SKARBIEC ROZBITY! +${jpCred} ₵`, '#ffd54f', true);
                         entities.splice(i, 1);
                         continue;
                     }
@@ -4465,7 +4468,7 @@
                                 state.score += 380 * state.combo;
                                 spawnDebris3D(e.x, e.y, e.z, 16, [255, 195, 55], [180, 110, 255], 1.25);
                                 audio.playSmash();
-                                addFloatingText(e.x, 66, e.z, `☄️ METEOR ROZBITY! +${mCred} ₵`, '#ffd54f');
+                                addFloatingText(e.x, 66, e.z, `☄️ METEOR ROZBITY! +${mCred} ₵`, '#ffd54f', true);
                                 entities.splice(i, 1);
                                 continue;
                             } else if (state.invulnTimer <= 0) {
@@ -4640,7 +4643,7 @@
                             spawnShockwave3D(e.x, hitRelZ, [255, 215, 60], 260, 0.45, 20);
                             camera.shake = Math.max(camera.shake, 8.5);
                             audio.playVaultJackpot();
-                            addFloatingText(e.x, 82, hitRelZ, `💰 SKARBIEC ROZBITY! +${jpCred} ₵`, '#ffd54f');
+                            addFloatingText(e.x, 82, hitRelZ, `💰 SKARBIEC ROZBITY! +${jpCred} ₵`, '#ffd54f', true);
                             entities.splice(i, 1);
                         } else {
                             addCredits(8);
@@ -4671,7 +4674,7 @@
                             spawnDebris3D(emX, 46, hitRelZ, 18, [0, 225, 255], [255, 255, 255], 1.25);
                             spawnShockwave3D(emX, hitRelZ, [0, 243, 255], 225, 0.42, 16);
                             audio.playShatter(state.combo);
-                            addFloatingText(e.x, 82, hitRelZ, `🔌 BARIERA WYŁĄCZONA! +${bCred} ₵`, '#00f3ff');
+                            addFloatingText(e.x, 82, hitRelZ, `🔌 BARIERA WYŁĄCZONA! +${bCred} ₵`, '#00f3ff', true);
                             entities.splice(i, 1);
                             if (bolt.pierceLeft && bolt.pierceLeft > 0) {
                                 bolt.pierceLeft--;
@@ -4706,7 +4709,7 @@
                             spawnShockwave3D(e.x, hitRelZ, [255, 208, 65], 230, 0.42, 16);
                             camera.shake = Math.max(camera.shake, 7.5);
                             audio.playShatter(state.combo);
-                            addFloatingText(e.x, e.y + 32, hitRelZ, `☄️ METEOR ROZBITY! +${mCred} ₵`, '#ffd54f');
+                            addFloatingText(e.x, e.y + 32, hitRelZ, `☄️ METEOR ROZBITY! +${mCred} ₵`, '#ffd54f', true);
                             entities.splice(i, 1);
                             if (bolt.pierceLeft && bolt.pierceLeft > 0) {
                                 bolt.pierceLeft--;
@@ -4749,7 +4752,7 @@
                             if (e.isChainReactor) {
                                 const ch = triggerChainDetonation(e, turboMult, turboGainMult);
                                 camera.shake = Math.max(camera.shake, 11);
-                                addFloatingText(e.x, 86, hitRelZ, `💥 ŁAŃCUCH x${ch.chained + 1}! +${baseCred + ch.bonusCreds} ₵`, '#ffd54f');
+                                addFloatingText(e.x, 86, hitRelZ, `💥 ŁAŃCUCH x${ch.chained + 1}! +${baseCred + ch.bonusCreds} ₵`, '#ffd54f', true);
                             } else {
                                 spawnShockwave3D(e.x, hitRelZ, [0, 255, 136], 230, 0.46, 18);
                                 if (hitRelZ > player.z + 280 && state.powerupWaveCooldown > 4 && Math.random() < 0.055) {
@@ -4764,11 +4767,11 @@
                                         radius: 54,
                                         rot: 0
                                     });
-                                    addFloatingText(e.x, 96, hitRelZ, `⚡ WYPADŁ POWER-UP!`, '#ff66ff');
+                                    addFloatingText(e.x, 96, hitRelZ, `⚡ WYPADŁ POWER-UP!`, '#ff66ff', true);
                                 } else if (e.isGlitch) {
-                                    addFloatingText(e.x, 78, hitRelZ, `GLITCH PRZEŁAMANY! +${baseCred} ₵`, '#00ffaa');
+                                    addFloatingText(e.x, 78, hitRelZ, `GLITCH PRZEŁAMANY! +${baseCred} ₵`, '#00ffaa', true);
                                 } else {
-                                    addFloatingText(e.x, 78, hitRelZ, `ROZBITO! +${destroyPts}`, '#00ff88');
+                                    addFloatingText(e.x, 78, hitRelZ, `ROZBITO! +${destroyPts}`, '#00ff88', true);
                                 }
                                 camera.shake = Math.max(camera.shake, 7.5);
                                 audio.playShatter(state.combo);
@@ -4802,7 +4805,7 @@
                                 spawnDebris3D(e.x, 58, hitRelZ, 24, [82, 94, 128], [255, 190, 75], 1.35);
                                 spawnParticles3D(e.x, 50, hitRelZ, 22, '#ffb300', 1.2);
                                 spawnShockwave3D(e.x, hitRelZ, [255, 175, 40], 235, 0.44, 18);
-                                addFloatingText(e.x, 82, hitRelZ, `PANCERZ ROZBITY! +${armCred} ₵`, '#ffb300');
+                                addFloatingText(e.x, 82, hitRelZ, `PANCERZ ROZBITY! +${armCred} ₵`, '#ffb300', true);
                                 camera.shake = Math.max(camera.shake, 8.5);
                                 audio.playShatter(state.combo);
                                 audio.playSmash();
@@ -6227,8 +6230,8 @@
         }
     }
 
-    const shipHullOpts = { specular: 1.15, shininess: 36, rim: 0.45, edgeAlpha: 0.82, lineWidth: 1.05 };
-    const shipGlassOpts = { specular: 1.95, shininess: 68, rim: 0.72, emissive: 0.25, edgeAlpha: 0.92, lineWidth: 1.1 };
+    const shipHullOpts = { specular: 0.72, shininess: 24, rim: 0.24, edgeAlpha: 0.68, lineWidth: 0.85 };
+    const shipGlassOpts = { specular: 1.15, shininess: 40, rim: 0.4, emissive: 0.07, edgeAlpha: 0.76, lineWidth: 0.85 };
     const shipPhaseOpts = { specular: 1.6, shininess: 48, rim: 0.85, emissive: 0.42, edgeAlpha: 0.95, lineWidth: 1.15, alpha: 0.42 };
 
     function enqueuePlayerInterceptor3D(zone) {
@@ -6597,7 +6600,7 @@
     }
 
     function renderTargetLockHUD(cx, cy) {
-        if (state.mode !== 'PLAYING') return;
+        if (!SHOW_ROUTE_OBJECT_LABELS || state.mode !== 'PLAYING') return;
 
         // Czytelne etykiety 3D -> 2D nad zbliżającymi się bramkami POWER-UP (widoczne już z daleka!)
         ctx.save();
@@ -8007,6 +8010,7 @@
 
         for (let i = 0; i < floatingTexts.length; i++) {
             const ft = floatingTexts[i];
+            if (ft.isRouteObjectMessage && !SHOW_ROUTE_OBJECT_LABELS) continue;
             const wp = roadToWorld(ft.lx, ft.ly, ft.z);
             worldToCameraFast(wp[0], wp[1], wp[2], tmpP1);
             if (tmpP1.z <= NEAR_Z) continue;
